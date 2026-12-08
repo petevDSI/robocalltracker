@@ -1,11 +1,12 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import CarrierLookup from "@/components/CarrierLookup";
 import { CopyButton, Page, useData } from "@/components/ui";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
 import { facts } from "@/lib/report";
-import { dncCovered, findSensitiveNumber, missing, nameLabel, warnings } from "@/lib/rules";
+import { digits, dncCovered, findSensitiveNumber, missing, nameLabel, warnings } from "@/lib/rules";
 import { deleteCall, saveCall } from "@/lib/store";
 import type { EvidenceFile } from "@/lib/types";
 
@@ -77,10 +78,12 @@ export default function CallDetail() {
             {message && <p className="mute" role="status">{message}</p>}
           </form>
           <h2>Report to a carrier</h2>
+          {call.callback && <CarrierLookup key={`back-${call.id}`} title="Callback number" note="The line they want you to call. Usually the strongest lead, not proof this carrier placed the call." number={call.callback} saved={data.lookups[digits(call.callback)]} onSaved={reload} />}
+          {digits(call.shown) !== digits(call.callback) && <CarrierLookup key={`shown-${call.id}`} title="Number shown" note="Caller ID can be faked. Do not assume this carrier placed the call." number={call.shown} saved={data.lookups[digits(call.shown)]} onSaved={reload} />}
           <div className="card">
-            <p className="mute">Copy the facts, then paste them into the carrier&apos;s own form. The app does not look up the caller&apos;s carrier yet, and caller ID can be faked.</p>
+            <p className="mute">Copy the facts, then paste them into the carrier&apos;s own form. A lookup shows who provides a number now, not who placed the call.</p>
             <CopyButton text={facts(call, data.phone)} label="Copy facts for this report" />
-            <details className="more"><summary>Carrier report pages</summary>{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</details>
+            <details className="more"><summary>All carrier report pages, including your own carrier</summary>{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</details>
           </div>
           <button className="link" onClick={async () => { if (!confirmDelete) return setConfirmDelete(true); await deleteCall(call); router.push("/calls"); }}>
             {confirmDelete ? "Tap again to delete this call and its files for good" : "Delete this call"}

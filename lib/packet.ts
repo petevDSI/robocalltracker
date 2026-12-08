@@ -5,7 +5,7 @@ import { sha256 } from "./store";
 
 const safe = (name: string) => name.replace(/[^\w.\- ]+/g, "_").replace(/^\.+/, "_").slice(-80);
 
-export async function buildPacket({ calls, files, filings, phone }: Data) {
+export async function buildPacket({ calls, files, filings, phone, lookups }: Data) {
   const zip: Zippable = {};
   const manifest = [["File in packet", "Original name", "Bytes", "SHA-256 when added", "SHA-256 at export", "Match", "Added (UTC)"]];
   for (const f of files) {
@@ -15,7 +15,7 @@ export async function buildPacket({ calls, files, filings, phone }: Data) {
     manifest.push([path, f.name, String(f.size), f.sha256, now, now === f.sha256 ? "Yes" : "NO", f.addedAt]);
   }
   zip["summary.txt"] = strToU8(`RoboCall Tracker evidence summary\nExported ${new Date().toISOString()}\n\n${summary(calls, files, filings, phone)}\n`);
-  zip["calls.csv"] = strToU8(csv(callRows(calls, files, phone)));
+  zip["calls.csv"] = strToU8(csv(callRows(calls, files, phone, lookups)));
   zip["filings.csv"] = strToU8(csv([["Sent to", "Confirmation or ticket", "Date"], ...filings.map((f) => [f.where, f.ref, f.date])]));
   zip["file-fingerprints.csv"] = strToU8(csv(manifest));
   zip["how-to-check-files.txt"] = strToU8(

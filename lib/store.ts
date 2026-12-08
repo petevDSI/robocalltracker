@@ -1,5 +1,6 @@
 "use client";
 // A user's calls and files are kept in this browser (IndexedDB). The one thing sent out is sendStat, below.
+import type { Lookup } from "./carrier";
 import type { Stat } from "./stats";
 import { EMPTY_PHONE, type Call, type EvidenceFile, type Filing, type Phone } from "./types";
 
@@ -30,7 +31,7 @@ async function run<T>(store: Stores, mode: IDBTransactionMode, op: (s: IDBObject
   });
 }
 
-export type Data = { calls: Call[]; files: EvidenceFile[]; filings: Filing[]; phone: Phone };
+export type Data = { calls: Call[]; files: EvidenceFile[]; filings: Filing[]; phone: Phone; lookups: Record<string, Lookup> };
 
 export async function loadData(): Promise<Data> {
   const [calls, files, filings, phone] = await Promise.all([
@@ -39,8 +40,14 @@ export async function loadData(): Promise<Data> {
     run<Filing[]>("filings", "readonly", (s) => s.getAll()),
     run<Phone | undefined>("settings", "readonly", (s) => s.get("phone")),
   ]);
+  const lookups = (await run<Record<string, Lookup> | undefined>("settings", "readonly", (s) => s.get("lookups"))) ?? {};
   calls.sort((a, b) => b.when.localeCompare(a.when));
-  return { calls, files, filings, phone: phone ?? EMPTY_PHONE };
+  return { calls, files, filings, phone: phone ?? EMPTY_PHONE, lookups };
+}
+
+export async function saveLookup(number: string, lookup: Lookup) {
+  const all = (await run<Record<string, Lookup> | undefined>("settings", "readonly", (s) => s.get("lookups"))) ?? {};
+  await run("settings", "readwrite", (s) => s.put({ ...all, [number]: lookup }, "lookups"));
 }
 
 export const saveCall = (call: Call) => run("calls", "readwrite", (s) => s.put(call));

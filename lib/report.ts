@@ -1,5 +1,6 @@
+import { describeLookup, type Lookup } from "./carrier";
 import { dateOnly, full } from "./format";
-import { daysAfterStop, isOffHours, nameLabel, warnings } from "./rules";
+import { daysAfterStop, digits, isOffHours, nameLabel, warnings } from "./rules";
 import type { Call, EvidenceFile, Filing, Phone } from "./types";
 
 const list = (a: string[]) => a.join(", ");
@@ -51,12 +52,12 @@ Please investigate and keep your records of this call.`;
 export const csv = (rows: string[][]) =>
   rows.map((r) => r.map((v) => `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
 
-export function callRows(calls: Call[], files: EvidenceFile[], phone: Phone) {
-  const head = ["Date and time", "Time zone", "Time confirmed", "Number shown", "Callback", "Caller ID name", "Length", "What happened", "Speaker", "Asked to stop", "Stop method", "Dialer signs", "Company", "Name status", "Name source", "Pitch", "Website or code", "Asked for", "Money", "Disruption", "What was said (all versions)", "Files", "Flags"];
+export function callRows(calls: Call[], files: EvidenceFile[], phone: Phone, lookups: Record<string, Lookup> = {}) {
+  const head = ["Date and time", "Time zone", "Time confirmed", "Number shown", "Callback", "Caller ID name", "Length", "What happened", "Speaker", "Asked to stop", "Stop method", "Dialer signs", "Company", "Name status", "Name source", "Pitch", "Website or code", "Asked for", "Money", "Disruption", "What was said (all versions)", "Files", "Flags", "Callback carrier lookup", "Number shown carrier lookup"];
   return [
     head,
     ...[...calls]
       .sort((a, b) => a.when.localeCompare(b.when))
-      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1}${n.source ? " machine transcript" : ""} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" ")]),
+      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1}${n.source ? " machine transcript" : ""} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" "), describeLookup(lookups[digits(c.callback)]), describeLookup(lookups[digits(c.shown)])]),
   ];
 }
