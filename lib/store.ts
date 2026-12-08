@@ -70,7 +70,8 @@ export const sendStat = (stat: Stat) =>
   void fetch("/api/stats", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(stat), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
 
 export async function deleteCall(call: Call) {
-  for (const id of call.fileIds) await run("files", "readwrite", (s) => s.delete(id));
+  const others = (await run<Call[]>("calls", "readonly", (s) => s.getAll())).filter((c) => c.id !== call.id);
+  for (const id of call.fileIds) if (!others.some((c) => c.fileIds.includes(id))) await run("files", "readwrite", (s) => s.delete(id));
   await run("calls", "readwrite", (s) => s.delete(call.id));
 }
 

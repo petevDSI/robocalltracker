@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
 import FilePreview from "@/components/FilePreview";
-import { Chips, Page } from "@/components/ui";
+import { Chips, Page, Task } from "@/components/ui";
 import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
@@ -88,6 +88,7 @@ export default function Add() {
 
   return (
     <Page title="Add a call" sub="Takes about a minute. Only the number and time are required.">
+      <Task href="/import" icon="plus" title="Add several at once (beta)" sub="From call log screenshots and voicemails" />
       <form ref={formRef} onSubmit={submit} className="cols">
         <div className="drops">
           <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
