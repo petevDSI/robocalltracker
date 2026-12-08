@@ -6,8 +6,12 @@ export const metadata: Metadata = { title: "Privacy policy · RoboCall Tracker" 
 
 const SECTIONS: [string, string[]][] = [
   ["What stays on your device", [
-    "Your call records, recordings, screenshots, notes, filing records, phone number, carrier and Do Not Call details are saved in your browser. We do not receive them.",
+    "Your call records, recordings, screenshots, notes, filing records, phone number, carrier and Do Not Call details are saved in your browser. We do not keep copies of them, except as listed under Reading files and looking up numbers.",
     "You can erase them under My phone. Clearing your browser data also erases them.",
+  ]],
+  ["Reading files and looking up numbers", [
+    "If you turn on automatic fill-in, the voicemail and screenshots you attach are sent through Vercel to OpenAI and Google to be read. This app does not keep a copy.",
+    "If you tap Look up carrier, that phone number is sent to Telnyx.",
   ]],
   ["Call statistics", [
     "Unless you turn this off, each new call you save sends us: the caller's number and callback number, the date and hour, the type of voice, and your state if you set it.",
@@ -20,7 +24,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["Feedback", ["If you send feedback, we keep what you write and your answer about paying. Leave out names, phone numbers and other personal details."]],
   ["Companies that help run the service", [
-    "Vercel hosts the site. Neon stores the database and handles sign-in, including the code email. Google serves the fonts.",
+    "Vercel hosts the site. Neon stores the database and handles sign-in, including the code email. Google serves the fonts. OpenAI and Google read files for fill-in, and Telnyx looks up carriers.",
     "Like any website, these services receive technical information such as your IP address and browser type when your browser connects.",
   ]],
   ["Selling and sharing", [
@@ -34,7 +38,7 @@ const SECTIONS: [string, string[]][] = [
 
 export default function Privacy() {
   return (
-    <Page title="Privacy policy" sub="Draft dated December 7, 2026. Not yet reviewed by an attorney.">
+    <Page title="Privacy policy" sub="Draft dated December 8, 2026. Not yet reviewed by an attorney.">
       {SECTIONS.map(([title, paragraphs]) => (
         <div className="card" key={title}>
           <h3>{title}</h3>

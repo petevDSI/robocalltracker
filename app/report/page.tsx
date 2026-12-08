@@ -9,7 +9,7 @@ import { saveFiling } from "@/lib/store";
 export default function Report() {
   const { data, error, reload } = useData();
   const [message, setMessage] = useState("");
-  const text = data ? summary(data.calls, data.files, data.filings, data.phone) : "";
+  const text = data ? summary(data.calls, data.files, data.filings, data.phone, data.managers) : "";
 
   async function record(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -1,18 +1,25 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import AutoFill from "@/components/AutoFill";
+import FilePreview from "@/components/FilePreview";
+import UploadHelp from "@/components/UploadHelp";
+import Icon from "@/components/Icon";
+import { usePaid } from "@/components/Paid";
+import Link from "next/link";
 import { Chips, Page } from "@/components/ui";
+import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
 import { toStat, VOICES } from "@/lib/stats";
 import { addFile, loadData, loadShareStats, saveCall, saveShareStats, sendStat } from "@/lib/store";
 import type { Call } from "@/lib/types";
 
-function FilePick({ label, hint, accept, name }: { label: string; hint: string; accept: string; name: string }) {
+function FilePick({ label, hint, accept, name, onPick }: { label: string; hint: string; accept: string; name: string; onPick: (files: File[]) => void }) {
   const [chosen, setChosen] = useState("");
   return (
     <label className="drop">
-      <input type="file" name={name} accept={accept} multiple onChange={(e) => setChosen([...(e.target.files ?? [])].map((f) => f.name).join(", "))} />
+      <input type="file" name={name} accept={accept} multiple onChange={(e) => { const files = [...(e.target.files ?? [])]; setChosen(files.map((f) => f.name).join(", ")); onPick(files); }} />
       <b>{chosen || label}</b>
       <div className="mute">{chosen ? "Attached. Tap to choose different files." : hint}</div>
     </label>
@@ -21,9 +28,15 @@ function FilePick({ label, hint, accept, name }: { label: string; hint: string; 
 
 export default function Add() {
   const router = useRouter();
+  const paid = usePaid();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const when = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [recordings, setRecordings] = useState<File[]>([]);
+  const [screenshots, setScreenshots] = useState<File[]>([]);
+  const [reading, setReading] = useState(false);
+  const transcript = useRef("");
   // null until the saved choice is read, so nothing is sent against the user's wishes.
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
@@ -65,7 +78,7 @@ export default function Add() {
         askedFor: all("askedFor"),
         money: get("money"),
         disruption: all("disruption"),
-        notes: said ? [{ text: said, at: new Date().toISOString() }] : [],
+        notes: notesFor(said, transcript.current, new Date().toISOString()),
         fileIds,
         createdAt: new Date().toISOString(),
       };
@@ -80,10 +93,16 @@ export default function Add() {
 
   return (
     <Page title="Add a call" sub="Takes about a minute. Only the number and time are required.">
-      <form onSubmit={submit} className="cols">
-        <div>
-          <FilePick name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
-          <FilePick name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
+      <form ref={formRef} onSubmit={submit} className="cols">
+        <div className="drops">
+          <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
+          <UploadHelp kind="voicemail" />
+          {recordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
+          <FilePick onPick={setScreenshots} name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
+          <UploadHelp kind="screenshot" />
+          {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
+          <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
+          <p className="mute">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
         </div>
         <div className="card">
           <div className="field"><label htmlFor="shown">Number that called</label><input id="shown" name="shown" required inputMode="tel" autoComplete="off" maxLength={40} placeholder="(555) 555-0123" /></div>
@@ -128,7 +147,7 @@ export default function Add() {
           </label>
           <p className="mute">Sends us the caller&apos;s numbers, the date and hour, the type of voice and your state if you set it. Not your name or number, recordings or notes. Once sent, it can&apos;t be removed.</p>
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save call"}</button>
+          <button className="btn" disabled={busy || reading}>{reading ? "Reading your files…" : busy ? "Saving…" : "Save call"}</button>
         </div>
       </form>
     </Page>

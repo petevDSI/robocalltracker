@@ -1,3 +1,4 @@
+import { TEST_COPY } from "@/lib/paid";
 import { db } from "@/lib/server-db";
 import { parseStat } from "@/lib/stats";
 
@@ -6,6 +7,7 @@ const DAILY_LIMIT = 2000; // protects the free database from being filled by a s
 export async function POST(request: Request) {
   const stat = parseStat(await request.json().catch(() => null));
   if (!stat) return Response.json({ error: "Not accepted." }, { status: 400 });
+  if (TEST_COPY) return new Response(null, { status: 204 }); // test saves must not count as real
   try {
     // Nothing from the request itself (IP address, browser) is saved.
     const result = await db().query(

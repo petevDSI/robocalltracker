@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Logo from "./Logo";
+import AccountButton from "./AccountButton";
 import { useCallback, useEffect, useState } from "react";
 import { loadData, type Data } from "@/lib/store";
 import Icon, { type IconName } from "./Icon";
@@ -23,7 +24,10 @@ export function Page({ title, sub, back, head, children }: { title: React.ReactN
     <>
       <header className="top">
         <div className="wrap">
-          <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
+          <div className="top-row">
+            <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
+            <AccountButton />
+          </div>
           {back && <Link className="back" href="/calls">‹ All calls</Link>}
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}

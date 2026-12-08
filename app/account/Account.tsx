@@ -2,6 +2,7 @@
 import { createAuthClient } from "@neon/auth/next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePaid } from "@/components/Paid";
 
 const authClient = createAuthClient();
 
@@ -10,6 +11,20 @@ async function call<T extends { error?: unknown }>(request: Promise<T>): Promise
   const result = await request;
   if (result?.error) throw result.error;
   return result;
+}
+
+/** Card and cancel go to Stripe's own billing page once payments are added. */
+function Plan() {
+  const paid = usePaid();
+  return (
+    <>
+      <h3 className="plan-h">Your plan</h3>
+      <p>{paid ? "Paid plan (pretend, for testing). No money has moved." : "Free."} <Link href="/subscribe">See the paid plan</Link></p>
+      <button type="button" className="btn" disabled>Card and billing</button>
+      <button type="button" className="btn" disabled>Cancel subscription</button>
+      <p className="mute">These two start working when payments are added.</p>
+    </>
+  );
 }
 
 export default function Account() {
@@ -48,6 +63,7 @@ export default function Account() {
       <div className="card">
         <p>Signed in as <b>{user}</b></p>
         <p className="mute">Signing in does not upload your calls. They stay in this browser.</p>
+        <Plan />
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); reset(); await refresh(); }, "Could not sign out. Try again.")}>Sign out</button>
         <button className="link" disabled={busy} onClick={() => {

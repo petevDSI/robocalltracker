@@ -1,4 +1,5 @@
 import { findSensitiveNumber } from "@/lib/rules";
+import { TEST_COPY } from "@/lib/paid";
 import { db } from "@/lib/server-db";
 
 const DAILY_LIMIT = 200; // protects the free database from being filled by a script
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Write between 3 and 2000 characters." }, { status: 400 });
   if (findSensitiveNumber(message))
     return Response.json({ error: "Remove card or Social Security numbers first." }, { status: 400 });
+  if (TEST_COPY) return Response.json({ error: "This is a test copy, so feedback isn't saved here." }, { status: 503 });
   try {
     const result = await db().query(
       `insert into feedback (message, would_pay)

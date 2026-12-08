@@ -6,12 +6,14 @@ const PATHS = {
   phone: "M9 2h6a2 2 0 012 2v16a2 2 0 01-2 2H9a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2",
   shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
   check: "M5 13l4 4L19 7",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.5 3-6 7-6s7 2.5 7 6",
+  lock: "M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z",
   mic: "M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3",
 };
 export type IconName = keyof typeof PATHS;
-export default function Icon({ name }: { name: IconName }) {
+export default function Icon({ name, small }: { name: IconName; small?: boolean }) {
   return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={small ? "icon small" : "icon"} viewBox="0 0 24 24" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

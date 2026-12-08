@@ -1,22 +1,22 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import CarrierLookup from "@/components/CarrierLookup";
+import FccReport from "@/components/FccReport";
+import FilePreview from "@/components/FilePreview";
 import { CopyButton, Page, useData } from "@/components/ui";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
 import { facts } from "@/lib/report";
-import { dncCovered, findSensitiveNumber, missing, nameLabel, warnings } from "@/lib/rules";
+import { digits, dncCovered, findSensitiveNumber, missing, nameLabel, warnings } from "@/lib/rules";
 import { deleteCall, saveCall } from "@/lib/store";
 import type { EvidenceFile } from "@/lib/types";
 
 function Evidence({ file }: { file: EvidenceFile }) {
-  const url = useMemo(() => URL.createObjectURL(file.blob), [file]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
     <div className="card">
       <b>{file.name}</b>
-      {file.type.startsWith("audio/") && <audio controls src={url} style={{ width: "100%", marginTop: 8 }} />}
-      {file.type.startsWith("image/") && <a className="link" href={url} target="_blank" rel="noopener">View picture</a>}
+      <FilePreview blob={file.blob} name={file.name} type={file.type} />
       <div className="prints" aria-hidden="true">
         {[...file.sha256.slice(0, 40)].map((x, i) => <i key={i} style={{ height: `${18 + parseInt(x, 16) * 5.4}%` }} />)}
       </div>
@@ -69,18 +69,22 @@ export default function CallDetail() {
           <h2>Evidence</h2>
           {files.length ? files.map((f) => <Evidence key={f.id} file={f} />) : <div className="card">No file attached. You entered this call by hand.</div>}
           <h2>What they said</h2>
-          {call.notes.map((n, i) => <div className="quote" key={n.at}><div className="mute">{i ? `Correction ${i}` : "First version, kept as is"}</div>{n.text}</div>)}
+          {call.notes.map((n, i) => <div className="quote" key={n.at + i}><div className="mute">{i ? `Correction ${i}` : n.source ? "Machine transcript, kept as is" : "First version, kept as is"}</div>{n.text}</div>)}
           <form onSubmit={addNote} className="card">
             <label htmlFor="fix">{call.notes.length ? "Fix a mistake" : "Add what was said"}</label>
             <textarea key={call.notes.length} id="fix" name="fix" rows={4} maxLength={4000} defaultValue={call.notes.at(-1)?.text} />
             <button className="btn">Save</button>
             {message && <p className="mute" role="status">{message}</p>}
           </form>
+          <h2>Report to the FCC</h2>
+          <FccReport call={call} ownNumber={data.phone.number} managers={data.managers} />
           <h2>Report to a carrier</h2>
+          {call.callback && <CarrierLookup key={`back-${call.id}`} title="Callback number" note="The line they want you to call. Usually the strongest lead, not proof this carrier placed the call." number={call.callback} saved={data.lookups[digits(call.callback)]} manager={data.managers[digits(call.callback)]} onSaved={reload} />}
+          {digits(call.shown) !== digits(call.callback) && <CarrierLookup key={`shown-${call.id}`} title="Number shown" note="Caller ID can be faked. Do not assume this carrier placed the call." number={call.shown} saved={data.lookups[digits(call.shown)]} manager={data.managers[digits(call.shown)]} onSaved={reload} />}
           <div className="card">
-            <p className="mute">Copy the facts, then paste them into the carrier&apos;s own form. The app does not look up the caller&apos;s carrier yet, and caller ID can be faked.</p>
-            <CopyButton text={facts(call, data.phone)} label="Copy facts for this report" />
-            <details className="more"><summary>Carrier report pages</summary>{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</details>
+            <p className="mute">Copy the facts, then paste them into the carrier&apos;s own form. A lookup shows who provides a number now, not who placed the call.</p>
+            <CopyButton text={facts(call, data.phone, data.managers)} label="Copy facts for this report" />
+            <details className="more"><summary>All carrier report pages, including your own carrier</summary>{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</details>
           </div>
           <button className="link" onClick={async () => { if (!confirmDelete) return setConfirmDelete(true); await deleteCall(call); router.push("/calls"); }}>
             {confirmDelete ? "Tap again to delete this call and its files for good" : "Delete this call"}

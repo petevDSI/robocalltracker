@@ -1,6 +1,8 @@
 "use client";
 // A user's calls and files are kept in this browser (IndexedDB). The one thing sent out is sendStat, below.
+import type { Lookup } from "./carrier";
 import type { Stat } from "./stats";
+import type { Manager, Managers } from "./tollfree";
 import { EMPTY_PHONE, type Call, type EvidenceFile, type Filing, type Phone } from "./types";
 
 type Stores = "calls" | "files" | "filings" | "settings";
@@ -30,7 +32,7 @@ async function run<T>(store: Stores, mode: IDBTransactionMode, op: (s: IDBObject
   });
 }
 
-export type Data = { calls: Call[]; files: EvidenceFile[]; filings: Filing[]; phone: Phone };
+export type Data = { calls: Call[]; files: EvidenceFile[]; filings: Filing[]; phone: Phone; lookups: Record<string, Lookup>; managers: Managers };
 
 export async function loadData(): Promise<Data> {
   const [calls, files, filings, phone] = await Promise.all([
@@ -39,8 +41,20 @@ export async function loadData(): Promise<Data> {
     run<Filing[]>("filings", "readonly", (s) => s.getAll()),
     run<Phone | undefined>("settings", "readonly", (s) => s.get("phone")),
   ]);
+  const lookups = (await run<Record<string, Lookup> | undefined>("settings", "readonly", (s) => s.get("lookups"))) ?? {};
+  const managers = (await run<Managers | undefined>("settings", "readonly", (s) => s.get("managers"))) ?? {};
   calls.sort((a, b) => b.when.localeCompare(a.when));
-  return { calls, files, filings, phone: phone ?? EMPTY_PHONE };
+  return { calls, files, filings, phone: phone ?? EMPTY_PHONE, lookups, managers };
+}
+
+export async function saveLookup(number: string, lookup: Lookup) {
+  const all = (await run<Record<string, Lookup> | undefined>("settings", "readonly", (s) => s.get("lookups"))) ?? {};
+  await run("settings", "readwrite", (s) => s.put({ ...all, [number]: lookup }, "lookups"));
+}
+
+export async function saveManager(number: string, manager: Manager) {
+  const all = (await run<Managers | undefined>("settings", "readonly", (s) => s.get("managers"))) ?? {};
+  await run("settings", "readwrite", (s) => s.put({ ...all, [number]: manager }, "managers"));
 }
 
 export const saveCall = (call: Call) => run("calls", "readwrite", (s) => s.put(call));
@@ -56,7 +70,8 @@ export const sendStat = (stat: Stat) =>
   void fetch("/api/stats", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(stat), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
 
 export async function deleteCall(call: Call) {
-  for (const id of call.fileIds) await run("files", "readwrite", (s) => s.delete(id));
+  const others = (await run<Call[]>("calls", "readonly", (s) => s.getAll())).filter((c) => c.id !== call.id);
+  for (const id of call.fileIds) if (!others.some((c) => c.fileIds.includes(id))) await run("files", "readwrite", (s) => s.delete(id));
   await run("calls", "readwrite", (s) => s.delete(call.id));
 }
 
