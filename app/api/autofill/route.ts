@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 const MAX_BYTES = 4_000_000; // Vercel rejects request bodies over 4.5 MB
 const TRANSCRIBE_MODEL = "openai/gpt-transcribe";
-const READ_MODEL = "google/gemini-3.5-flash-lite";
+const READ_MODEL = "google/gemini-2.5-flash"; // allowed on the AI Gateway free tier
 
 const nullable = { type: ["string", "null"] as ["string", "null"] };
 const schema = jsonSchema<Record<string, unknown>>({
