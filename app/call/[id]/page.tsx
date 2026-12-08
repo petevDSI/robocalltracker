@@ -2,6 +2,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import CarrierLookup from "@/components/CarrierLookup";
+import FccReport from "@/components/FccReport";
 import { CopyButton, Page, useData } from "@/components/ui";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
@@ -77,6 +78,8 @@ export default function CallDetail() {
             <button className="btn">Save</button>
             {message && <p className="mute" role="status">{message}</p>}
           </form>
+          <h2>Report to the FCC</h2>
+          <FccReport call={call} ownNumber={data.phone.number} />
           <h2>Report to a carrier</h2>
           {call.callback && <CarrierLookup key={`back-${call.id}`} title="Callback number" note="The line they want you to call. Usually the strongest lead, not proof this carrier placed the call." number={call.callback} saved={data.lookups[digits(call.callback)]} onSaved={reload} />}
           {digits(call.shown) !== digits(call.callback) && <CarrierLookup key={`shown-${call.id}`} title="Number shown" note="Caller ID can be faked. Do not assume this carrier placed the call." number={call.shown} saved={data.lookups[digits(call.shown)]} onSaved={reload} />}
