@@ -135,7 +135,7 @@ export default function Front() {
 
       <footer className="in lp-foot">
         <Logo />
-        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link></p>
+        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link> · <Link href="/account">Sign in</Link> · <Link href="/privacy">Privacy</Link></p>
       </footer>
     </div>
   );

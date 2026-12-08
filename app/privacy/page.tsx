@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Page } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Privacy policy · RoboCall Tracker" };
+
+const SECTIONS: [string, string[]][] = [
+  ["What stays on your device", [
+    "Your call records, recordings, screenshots, notes, filing records, phone number, carrier and Do Not Call details are saved in your browser. We do not receive them.",
+    "You can erase them under My phone. Clearing your browser data also erases them.",
+  ]],
+  ["Call statistics", [
+    "Unless you turn this off, each new call you save sends us: the caller's number and callback number, the date and hour, the type of voice, and your state if you set it.",
+    "It does not include your name, email, phone number, a user or device ID, recordings or notes. We do not link it to your account.",
+    "Turn it off on the Add call screen or under My phone. Because it is not linked to you, we cannot find and remove what was already sent. We keep it for as long as we run the statistics.",
+  ]],
+  ["Your account (optional)", [
+    "If you sign in, we keep your email address and sign-in records, which can include your IP address and browser type. Cookies keep you signed in.",
+    "Signing in does not upload your calls. You can delete your account on the Account page.",
+  ]],
+  ["Feedback", ["If you send feedback, we keep what you write and your answer about paying. Leave out names, phone numbers and other personal details."]],
+  ["Companies that help run the service", [
+    "Vercel hosts the site. Neon stores the database and handles sign-in, including the code email. Google serves the fonts.",
+    "Like any website, these services receive technical information such as your IP address and browser type when your browser connects.",
+  ]],
+  ["Selling and sharing", [
+    "We do not sell your information, and we do not use advertising or tracking cookies.",
+    "We do not send your records to law firms or Attorneys General. If we offer that later, we will ask you first and update this policy.",
+    "We may disclose information we hold if the law requires it.",
+  ]],
+  ["Who this is for", ["RoboCall Tracker is meant for adults in the United States."]],
+  ["Changes", ["If we change this policy, we will update this page and its date. We will not apply a major change to information already collected without asking."]],
+];
+
+export default function Privacy() {
+  return (
+    <Page title="Privacy policy" sub="Draft dated December 7, 2026. Not yet reviewed by an attorney.">
+      {SECTIONS.map(([title, paragraphs]) => (
+        <div className="card" key={title}>
+          <h3>{title}</h3>
+          {paragraphs.map((p) => <p className="mute" key={p}>{p}</p>)}
+        </div>
+      ))}
+      <div className="card"><h3>Questions</h3><p className="mute">Use the <Link href="/about">feedback form</Link>.</p></div>
+    </Page>
+  );
+}

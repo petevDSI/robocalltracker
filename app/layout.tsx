@@ -19,7 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <footer className="wrap">
           RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment.{" "}
-          <Link href="/about">About, pricing and feedback</Link>
+          <Link href="/about">About, pricing and feedback</Link> · <Link href="/account">Account</Link> · <Link href="/privacy">Privacy</Link>
         </footer>
         <Nav />
       </body>
