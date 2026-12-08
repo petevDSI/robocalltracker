@@ -2,6 +2,7 @@ import { redact } from "./autofill";
 import { dateOnly } from "./format";
 import { FCC_FORM } from "./links";
 import { digits } from "./rules";
+import { managerLines, type Managers } from "./tollfree";
 import type { Call } from "./types";
 
 /** "2026-12-04T14:05" -> "2:05 PM", read from the text so no time zone can shift it. */
@@ -16,7 +17,7 @@ export function clock(when: string) {
  * notes and transcript are never added. The FCC's field numbers were read from the form on 2026-12-08.
  * The date box is left out: the form shows a pre-filled date one day early.
  */
-export function fccLink(call: Call, ownNumber: string): string {
+export function fccLink(call: Call, ownNumber: string, managers: Managers = {}): string {
   const own = digits(ownNumber);
   const safe = (text: string) =>
     redact(text)
@@ -59,6 +60,7 @@ export function fccLink(call: Call, ownNumber: string): string {
       company && `Company named on the call (not verified): ${company}.`,
       pitch && `Offer: ${pitch}.`,
       call.askedStop && "I asked them to stop calling.",
+      ...managerLines({ ...call, shown, callback }, managers),
     ]
       .filter(Boolean)
       .join(" "),

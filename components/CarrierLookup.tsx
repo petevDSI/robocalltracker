@@ -3,13 +3,15 @@ import { useState } from "react";
 import { describeLookup, FCC_PAGE, isTollFree, reportPage, type Lookup } from "@/lib/carrier";
 import { digits } from "@/lib/rules";
 import { saveLookup } from "@/lib/store";
+import type { Manager } from "@/lib/tollfree";
+import TollFreeManager from "./TollFreeManager";
 
 const link = ([name, url]: [string, string]) => (
   <p><a href={url} target="_blank" rel="noopener noreferrer">Report to {name}</a></p>
 );
 
 /** One number. A saved result is reused, so the same number is not paid for twice. */
-export default function CarrierLookup({ title, note, number, saved, onSaved }: { title: string; note: string; number: string; saved?: Lookup; onSaved: () => unknown }) {
+export default function CarrierLookup({ title, note, number, saved, manager, onSaved }: { title: string; note: string; number: string; saved?: Lookup; manager?: Manager; onSaved: () => unknown }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,7 +37,8 @@ export default function CarrierLookup({ title, note, number, saved, onSaved }: {
       <p className="mute">{note}</p>
       {isTollFree(number) ? (
         <>
-          <p>Toll-free number. The carrier is not available from a lookup.</p>
+          <p>Toll-free number. The carrier is not available from a lookup, but you can record who manages it.</p>
+          <TollFreeManager number={number} saved={manager} onSaved={onSaved} />
           {link(FCC_PAGE)}
         </>
       ) : saved ? (
