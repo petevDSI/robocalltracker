@@ -1,4 +1,4 @@
-import { isTollFree, parseTelnyx } from "@/lib/carrier";
+import { isTollFree, parseTelnyx, telnyxReason } from "@/lib/carrier";
 import { digits } from "@/lib/rules";
 
 // BETA: no sign-in or paywall yet. Put both in front of this route before the site is opened to the public,
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`Telnyx answered ${res.status}`);
+    if (!res.ok) throw new Error(`Telnyx answered ${res.status} ${telnyxReason(await res.json().catch(() => null))}`);
     return Response.json(parseTelnyx(await res.json(), new Date().toISOString()));
   } catch (error) {
     console.error("carrier lookup failed", error);

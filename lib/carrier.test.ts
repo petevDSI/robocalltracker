@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeLookup, FCC_PAGE, isTollFree, parseTelnyx, reportPage } from "./carrier";
+import { describeLookup, FCC_PAGE, isTollFree, parseTelnyx, reportPage, telnyxReason } from "./carrier";
 
 describe("isTollFree", () => {
   it("knows the toll-free area codes", () => {
@@ -48,5 +48,12 @@ describe("describeLookup", () => {
 describe("FCC_PAGE", () => {
   it("shows a name for the link, not a web address", () => {
     expect(FCC_PAGE).toEqual(["the FCC", "https://consumercomplaints.fcc.gov/"]);
+  });
+});
+
+describe("telnyxReason", () => {
+  it("keeps the code and title, and leaves out detail that could repeat a number", () => {
+    expect(telnyxReason({ errors: [{ code: "10000", title: "Not allowed", detail: "+13215550101 refused" }] })).toBe("10000 Not allowed");
+    expect(telnyxReason(null)).toBe("");
   });
 });

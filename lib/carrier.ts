@@ -8,6 +8,12 @@ export const isTollFree = (n: string) => /^(800|833|844|855|866|877|888)\d{7}$/.
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 120) : "");
 
+/** Why Telnyx refused, for the server log. `detail` is left out because it can repeat the number. */
+export function telnyxReason(body: unknown): string {
+  const e = (body as { errors?: { code?: unknown; title?: unknown }[] } | null)?.errors?.[0];
+  return [str(e?.code), str(e?.title)].filter(Boolean).join(" ");
+}
+
 export function parseTelnyx(body: unknown, at: string): Lookup {
   const data = (body as { data?: Record<string, Record<string, unknown> | null> } | null)?.data;
   const now = data?.portability;
