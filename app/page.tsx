@@ -1,26 +1,41 @@
 import Link from "next/link";
 import "./landing.css";
 
+const Start = () => (
+  <>
+    <Link className="go-btn" href="/calls">Start tracking free</Link>
+    <span className="trust">No account. No card. Your calls stay on your device.</span>
+  </>
+);
+
+const SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "RoboCall Tracker",
+  description: "Track unwanted sales calls and robocalls and prepare reports. For people in the United States.",
+  applicationCategory: "UtilitiesApplication",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
 const BARS = "9f2c41d8a07be3b5c6a19d4e7f20b8ac53d1";
 
 const STEPS = [
-  ["1. Save the call", "Enter the number and time, then attach the original voicemail and a screenshot of your call log.", "About a minute"],
-  ["2. See what matters", "The app flags late-night calls, calls after you said stop, and callers sharing one callback number.", "Flags, not verdicts"],
-  ["3. Report it", "Copy a ready summary into the FTC, FCC or North Carolina Attorney General form, and record your confirmation number.", "You review and send"],
-  ["4. Hand it to a lawyer", "Download one packet: timeline, spreadsheet and your original files, each with a fingerprint.", "One ZIP file"],
+  ["1. Save the call", "Type the number and time. Add the voicemail and a screenshot. The app does not record calls.", "About a minute"],
+  ["2. See what matters", "Late-night calls, calls after you said stop and shared callback numbers get flagged.", "Flags, not verdicts"],
+  ["3. Report it", "Paste your summary into the FTC, FCC or North Carolina Attorney General form.", "You review and send"],
+  ["4. Hand it to a lawyer", "Download one file with your timeline, spreadsheet and original recordings.", "One ZIP file"],
 ];
 
 const FAQ = [
   ["Will this stop the calls?", "No app can promise that. Reports give agencies and phone companies the details they use to trace and block callers, and your record shows what happened if a caller keeps going."],
   ["Will I get money?", "We can't promise any payment. Federal and state laws let people take action over some illegal calls, but not every call qualifies and collecting is not guaranteed. A lawyer can tell you what applies to you."],
-  ["Does the app record my calls?", "No. You attach voicemails or recordings you already have. Laws on recording calls differ by state."],
   ["Where is my information kept?", "In the browser you use, on your own device. It does not sync between devices yet, and clearing browser data erases it, so download your packet often and keep your original voicemails."],
-  ["Is this legal advice?", "No. RoboCall Tracker organizes your records. It is not a law firm."],
 ];
 
 export default function Front() {
   return (
     <div className="lp">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }} />
       <div className="lp-hero">
         <header className="in lp-bar">
           <b>RoboCall Tracker</b>
@@ -28,20 +43,20 @@ export default function Front() {
             <a className="hide" href="#how">How it works</a>
             <a className="hide" href="#pricing">Pricing</a>
             <a className="hide" href="#questions">Questions</a>
-            <Link className="open" href="/calls">Open my tracker</Link>
+            <Link className="open" href="/calls">Start tracking free</Link>
           </div>
         </header>
         <div className="in lp-grid">
           <div>
-            <h1>Don&apos;t just delete it. <span>Document it.</span></h1>
-            <p>RoboCall Tracker turns unwanted sales calls into an organized record you can report to the government or take to a lawyer.</p>
+            <h1>Track robocalls. <span>Report them.</span></h1>
+            <p>A free tracker for people in the U.S. who get unwanted sales calls. Save the proof, then report it to the government or take it to a lawyer.</p>
             <ul>
-              <li><b>Keep the proof.</b> Original voicemails and screenshots, saved unchanged.</li>
-              <li><b>Spot the pattern.</b> Repeat callers and shared callback numbers stand out.</li>
-              <li><b>Report with less typing.</b> Your summary is ready to paste.</li>
+              <li><b>Never lose the proof.</b> Voicemails and screenshots stay with each call.</li>
+              <li><b>See who keeps calling.</b> Repeat numbers stand out.</li>
+              <li><b>File reports faster.</b> Your summary is ready to paste.</li>
             </ul>
             <div className="lp-actions">
-              <Link className="go-btn" href="/calls">Start tracking free</Link>
+              <Start />
               <a className="ghost" href="#how">See how it works</a>
             </div>
           </div>
@@ -68,27 +83,20 @@ export default function Front() {
         </div>
       </div>
 
-      <section>
-        <div className="in">
-          <h2>The details disappear faster than the calls do</h2>
-          <p className="lead">Call logs roll over, voicemails get deleted, and a week later nobody remembers what the voice said or which number it asked you to call. Writing it down the same day, with the original file attached, gives your complaint something solid to stand on.</p>
-        </div>
-      </section>
-
-      <section id="how" style={{ paddingTop: 0 }}>
+      <section id="how">
         <div className="in">
           <h2>From ringing phone to finished report</h2>
-          <p className="lead">Four steps, on your phone or computer.</p>
+          <p className="lead">Voicemails get deleted and call logs roll over. Save each call the day it happens.</p>
           <ol className="lp-steps">
             {STEPS.map(([title, text, note]) => <li key={title}><h3>{title}</h3><p>{text}</p><em>{note}</em></li>)}
           </ol>
+          <div className="lp-actions lp-again"><Start /></div>
         </div>
       </section>
 
       <section className="lp-dark">
         <div className="in">
           <h2>Careful with your evidence and your privacy</h2>
-          <p className="lead">A record is only useful if it is honest.</p>
           <div className="lp-three">
             <div><h3>Your calls stay with you</h3><p>Call details and recordings are saved on your device and are not sent to us.</p></div>
             <div><h3>Changes can be checked</h3><p>Each file gets a fingerprint. Corrections to your notes are added alongside the first version, which stays.</p></div>
@@ -117,9 +125,9 @@ export default function Front() {
 
       <section className="lp-welcome">
         <div className="in">
-          <h2>Welcome in. Start with the last call you got.</h2>
-          <p>Have the number and the time handy. That is enough to begin.</p>
-          <Link className="go-btn" href="/add">Log my first call</Link>
+          <h2>Welcome in. Start with your last call.</h2>
+          <p>The number and the time are enough to begin.</p>
+          <div className="lp-actions"><Start /></div>
         </div>
       </section>
 
