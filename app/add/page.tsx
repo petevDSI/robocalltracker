@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
+import FilePreview from "@/components/FilePreview";
 import { Chips, Page } from "@/components/ui";
 import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
@@ -90,7 +91,9 @@ export default function Add() {
       <form ref={formRef} onSubmit={submit} className="cols">
         <div className="drops">
           <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
+          {recordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <FilePick onPick={setScreenshots} name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
+          {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
         </div>
         <div className="card">

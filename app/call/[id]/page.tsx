@@ -1,8 +1,9 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import CarrierLookup from "@/components/CarrierLookup";
 import FccReport from "@/components/FccReport";
+import FilePreview from "@/components/FilePreview";
 import { CopyButton, Page, useData } from "@/components/ui";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
@@ -12,13 +13,10 @@ import { deleteCall, saveCall } from "@/lib/store";
 import type { EvidenceFile } from "@/lib/types";
 
 function Evidence({ file }: { file: EvidenceFile }) {
-  const url = useMemo(() => URL.createObjectURL(file.blob), [file]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
     <div className="card">
       <b>{file.name}</b>
-      {file.type.startsWith("audio/") && <audio controls src={url} style={{ width: "100%", marginTop: 8 }} />}
-      {file.type.startsWith("image/") && <a className="link" href={url} target="_blank" rel="noopener">View picture</a>}
+      <FilePreview blob={file.blob} name={file.name} type={file.type} />
       <div className="prints" aria-hidden="true">
         {[...file.sha256.slice(0, 40)].map((x, i) => <i key={i} style={{ height: `${18 + parseInt(x, 16) * 5.4}%` }} />)}
       </div>
