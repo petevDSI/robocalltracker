@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin || new URL(origin).host !== request.headers.get("host"))
     return Response.json({ error: "Not allowed." }, { status: 403 });
-  const refused = await paidOnly(request);
+  const refused = await paidOnly();
   if (refused) return refused;
 
   const picture = (await request.formData().catch(() => null))?.get("screenshot");

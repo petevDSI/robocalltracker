@@ -22,9 +22,14 @@ const SECTIONS: [string, string[]][] = [
     "If you sign in, we keep your email address and sign-in records, which can include your IP address and browser type. Cookies keep you signed in.",
     "Signing in does not upload your calls. You can delete your account on the Account page.",
   ]],
+  ["Paying", [
+    "Payments are handled by Stripe on its own pages. Your card number never reaches this app.",
+    "Stripe keeps your email address, card details, charges and the time you agreed to automatic renewal. We can see your email, plan, payment history and how many carrier lookups you used this month.",
+    "Deleting your account does not erase Stripe's payment records, which are kept as tax and accounting rules require.",
+  ]],
   ["Feedback", ["If you send feedback, we keep what you write and your answer about paying. Leave out names, phone numbers and other personal details."]],
   ["Companies that help run the service", [
-    "Vercel hosts the site. Neon stores the database and handles sign-in, including the code email. Google serves the fonts. OpenAI and Google read files for fill-in, and Telnyx looks up carriers.",
+    "Vercel hosts the site. Neon stores the database and handles sign-in. Resend delivers our email. Stripe takes payments. Google serves the fonts. OpenAI and Google read files for fill-in, and Telnyx looks up carriers.",
     "Like any website, these services receive technical information such as your IP address and browser type when your browser connects.",
   ]],
   ["Selling and sharing", [
@@ -38,7 +43,7 @@ const SECTIONS: [string, string[]][] = [
 
 export default function Privacy() {
   return (
-    <Page title="Privacy policy" sub="Draft dated December 8, 2026. Not yet reviewed by an attorney.">
+    <Page title="Privacy policy" sub="Dated December 8, 2026.">
       {SECTIONS.map(([title, paragraphs]) => (
         <div className="card" key={title}>
           <h3>{title}</h3>

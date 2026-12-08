@@ -1,0 +1,71 @@
+import { createHash } from "node:crypto";
+import { keyAllowed, planFrom, type Plan, type Sub } from "./billing";
+import { TEST_COPY } from "./paid";
+
+// Server only. Stripe is the record of who has paid; this app keeps no copy.
+// STRIPE_API_BASE points a test copy at a stand-in service; the live site ignores it.
+const BASE = (TEST_COPY && process.env.STRIPE_API_BASE) || "https://api.stripe.com";
+
+export const billingOn = () => keyAllowed(process.env.STRIPE_SECRET_KEY, TEST_COPY);
+
+async function stripe<T>(method: "GET" | "POST", path: string, params: Record<string, string> = {}, once?: string): Promise<T> {
+  if (!billingOn()) throw new Error("Stripe key missing or wrong kind for this site");
+  const form = new URLSearchParams(params).toString();
+  const res = await fetch(`${BASE}/v1/${path}${method === "GET" && form ? `?${form}` : ""}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      ...(once ? { "Idempotency-Key": once } : {}),
+    },
+    body: method === "POST" ? form : undefined,
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`Stripe answered ${res.status} ${body?.error?.code ?? body?.error?.type ?? ""} on ${path.split("/")[0]}`);
+  return body as T;
+}
+
+type Customer = { id: string; metadata: Record<string, string> };
+
+const customersFor = async (email: string) =>
+  (await stripe<{ data: Customer[] }>("GET", "customers", { email: email.toLowerCase(), limit: "10" })).data;
+
+/** The plan for a verified email, with the Stripe customer it belongs to. */
+export async function planFor(email: string): Promise<Plan & { customer?: Customer }> {
+  const customers = await customersFor(email);
+  const found: { customer: Customer; plan: Plan }[] = [];
+  for (const customer of customers) {
+    const subs = await stripe<{ data: Sub[] }>("GET", "subscriptions", { customer: customer.id, status: "all", limit: "20" });
+    found.push({ customer, plan: planFrom(subs.data, Date.now() / 1000) });
+  }
+  const best = found.find((f) => f.plan.paid) ?? found.find((f) => f.plan.packet) ?? found[0];
+  return best ? { ...best.plan, customer: best.customer } : { paid: false, packet: false };
+}
+
+export async function checkoutUrl(email: string, interval: "month" | "year", origin: string, customer?: string): Promise<string> {
+  const lookup = interval === "year" ? "rct_yearly" : "rct_monthly";
+  const price = (await stripe<{ data: { id: string }[] }>("GET", "prices", { "lookup_keys[0]": lookup, active: "true" })).data[0];
+  if (!price) throw new Error(`No Stripe price named ${lookup}`);
+  const lower = email.toLowerCase();
+  const id = customer ?? (await stripe<Customer>("POST", "customers", { email: lower }, `rct-customer-${createHash("sha256").update(lower).digest("hex")}`)).id;
+  const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
+    mode: "subscription",
+    customer: id,
+    "line_items[0][price]": price.id,
+    "line_items[0][quantity]": "1",
+    success_url: `${origin}/account?paid=1`,
+    cancel_url: `${origin}/subscribe`,
+    "subscription_data[metadata][agreed_to_auto_renew]": new Date().toISOString(),
+    "custom_text[submit][message]": `Renews automatically every ${interval} until you cancel. Cancel online anytime from your Account page.`,
+  });
+  return session.url;
+}
+
+/** Stripe's own page for the card, receipts and cancelling. */
+export const portalUrl = async (customer: string, origin: string) =>
+  (await stripe<{ url: string }>("POST", "billing_portal/sessions", { customer, return_url: `${origin}/account` })).url;
+
+export const saveCustomer = (customer: string, metadata: Record<string, string>) =>
+  stripe("POST", `customers/${customer}`, Object.fromEntries(Object.entries(metadata).map(([k, v]) => [`metadata[${k}]`, v])));

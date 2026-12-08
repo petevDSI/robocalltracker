@@ -1,6 +1,6 @@
 import Link from "next/link";
 import AccountButton from "@/components/AccountButton";
-import { TEST_COPY } from "@/lib/paid";
+import { LOCKS, PAID_FEATURES, PRICE } from "@/lib/paid";
 import Logo from "@/components/Logo";
 import "./landing.css";
 
@@ -17,7 +17,13 @@ const SCHEMA = {
   name: "RoboCall Tracker",
   description: "Track unwanted sales calls and robocalls and prepare reports. For people in the United States.",
   applicationCategory: "UtilitiesApplication",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  offers: LOCKS
+    ? [
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Paid plan, monthly", price: "2.99", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Paid plan, yearly", price: "29.99", priceCurrency: "USD" },
+      ]
+    : { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
 const BARS = "9f2c41d8a07be3b5c6a19d4e7f20b8ac53d1";
@@ -26,13 +32,13 @@ const STEPS = [
   ["1. Save the call", "Type the number and time. Add the voicemail and a screenshot. The app does not record calls.", "About a minute"],
   ["2. See what matters", "Late-night calls, calls after you said stop and shared callback numbers get flagged.", "Flags, not verdicts"],
   ["3. Report it", "Paste your summary into the FTC, FCC or your state attorney general's complaint form.", "You review and send"],
-  ["4. Hand it to a lawyer", "Download one file with your timeline, spreadsheet and original recordings.", "One ZIP file"],
+  ["4. Hand it to a lawyer", LOCKS ? "With the paid plan, download one file with your timeline, spreadsheet and original recordings." : "Download one file with your timeline, spreadsheet and original recordings.", "One ZIP file"],
 ];
 
 const FAQ = [
   ["Will this stop the calls?", "No app can promise that. Reports give agencies and phone companies the details they use to trace and block callers, and your record shows what happened if a caller keeps going."],
   ["Will I get money?", "We can't promise any payment. Federal and state laws let people take action over some illegal calls, but not every call qualifies and collecting is not guaranteed. A lawyer can tell you what applies to you."],
-  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download your packet often and keep your original voicemails."],
+  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download your " + (LOCKS ? "call list (free) or packet (paid plan)" : "packet") + " often and keep your original voicemails."],
 ];
 
 export default function Front() {
@@ -112,10 +118,12 @@ export default function Front() {
       <section id="pricing">
         <div className="in">
           <h2>Free to start</h2>
-          <p className="lead">Everything in this test version is free, and no card is asked for.</p>
+          <p className="lead">{LOCKS ? "Logging calls is free and needs no card. Pay only if you want the extra tools." : "Everything in this test version is free, and no card is asked for."}</p>
           <div className="lp-price">
-            <div><h3>Today</h3><b>$0</b><p>Log calls, attach files, copy summaries and download your packet.</p></div>
-            <div><h3>Paid plan, planned</h3><b>$2.99/mo</b><p>Or $29.99 a year, renewing automatically until cancelled. Meant for transcripts, carrier lookups and more. Not for sale yet.</p></div>
+            <div><h3>{LOCKS ? "Free" : "Today"}</h3><b>$0</b><p>{LOCKS ? "Log calls, attach and play files, fill in the FCC and FTC forms yourself, copy summaries and download your call list." : "Log calls, attach files, copy summaries and download your packet."}</p></div>
+            {LOCKS
+              ? <div><h3>Paid plan</h3><b>$2.99/mo</b><p>{PRICE}</p><ul>{PAID_FEATURES.map((x) => <li key={x}>{x}</li>)}</ul><p><Link href="/subscribe">Get the paid plan</Link></p></div>
+              : <div><h3>Paid plan, planned</h3><b>$2.99/mo</b><p>Or $29.99 a year, renewing automatically until cancelled. Meant for transcripts, carrier lookups and more. Not for sale yet.</p></div>}
           </div>
         </div>
       </section>
@@ -138,7 +146,7 @@ export default function Front() {
 
       <footer className="in lp-foot">
         <Logo />
-        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link>{TEST_COPY && <> · <Link href="/privacy">Privacy</Link></>}</p>
+        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link>{LOCKS && <> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></>}</p>
       </footer>
     </div>
   );

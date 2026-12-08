@@ -2,7 +2,7 @@
 import { createAuthClient } from "@neon/auth/next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePaid } from "@/components/Paid";
+import { forgetPlan, usePlan, type Status } from "@/components/Paid";
 
 const authClient = createAuthClient();
 
@@ -13,21 +13,42 @@ async function call<T extends { error?: unknown }>(request: Promise<T>): Promise
   return result;
 }
 
-/** Card and cancel go to Stripe's own billing page once payments are added. */
-function Plan() {
-  const paid = usePaid();
+const date = (seconds: number) => new Date(seconds * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+/** Card, receipts and cancel are on Stripe's own billing page. */
+function PlanBox({ plan }: { plan: Status | undefined }) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function billing() {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/billing/portal", { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      location.assign(body.url);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "The billing page didn't open.");
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <h3 className="plan-h">Your plan</h3>
-      <p>{paid ? "Paid plan (pretend, for testing). No money has moved." : "Free."} <Link href="/subscribe">See the paid plan</Link></p>
-      <button type="button" className="btn" disabled>Card and billing</button>
-      <button type="button" className="btn" disabled>Cancel subscription</button>
-      <p className="mute">These two start working when payments are added.</p>
+      {!plan ? <p className="mute">Checking…</p>
+        : plan.error ? <p className="error">{plan.error}</p>
+        : plan.paid ? <p>Paid plan.{plan.ends ? ` Cancelled: it ends ${date(plan.ends)} and you won't be charged again.` : " Renews automatically until you cancel."}</p>
+        : <p>Free. {plan.packetUntil && `You can still download your evidence packet until ${date(plan.packetUntil)}. `}<Link href="/subscribe">See the paid plan</Link></p>}
+      {plan?.customer && <button type="button" className="btn" disabled={busy} onClick={billing}>Card, receipts and cancel</button>}
+      {error && <p className="error" role="alert">{error}</p>}
     </>
   );
 }
 
 export default function Account() {
+  const plan = usePlan();
   const [user, setUser] = useState<string | null>(); // undefined while loading
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -63,15 +84,17 @@ export default function Account() {
       <div className="card">
         <p>Signed in as <b>{user}</b></p>
         <p className="mute">Signing in does not upload your calls. They stay in this browser.</p>
-        <Plan />
+        <PlanBox plan={plan} />
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); reset(); await refresh(); }, "Could not sign out. Try again.")}>Sign out</button>
+        <button className="btn" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); forgetPlan(); location.reload(); }, "Could not sign out. Try again.")}>Sign out</button>
         <button className="link" disabled={busy} onClick={() => {
+          if (plan?.paid && !plan.ends) return setError("Cancel your subscription first, so you aren't charged after the account is gone.");
           if (!confirmDelete) return setConfirmDelete(true);
           void run(async () => {
             await call(authClient.deleteUser());
             // Signing out clears the short-lived session cookie, which otherwise still shows the old account.
             await authClient.signOut().catch(() => {});
+            forgetPlan();
             reset();
             setUser(null);
           }, "Could not delete the account. Sign out, sign in again and retry, or tell us through feedback.");
@@ -90,7 +113,8 @@ export default function Account() {
           setSent(true);
         } else {
           await call(authClient.signIn.emailOtp({ email, otp: code.trim() }));
-          await refresh();
+          forgetPlan();
+          location.reload();
         }
       }, sent ? "That code didn't work. Check it, or ask for a new one." : "Could not send the code. Wait a minute and try again.");
     }}>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Page, Task, useData } from "@/components/ui";
 import { buildPacket } from "@/lib/packet";
 import { warnings } from "@/lib/rules";
-import { Locked, usePaid } from "@/components/Paid";
+import { Locked, usePlan } from "@/components/Paid";
 import { LOCKS } from "@/lib/paid";
 import { callRows, csv } from "@/lib/report";
 
@@ -17,7 +17,7 @@ const CONTENTS = [
 export default function Packet() {
   const { data, error } = useData();
   const [status, setStatus] = useState("");
-  const paid = usePaid();
+  const canDownload = usePlan()?.packet;
   const flags = data ? data.calls.reduce((n, c) => n + warnings(c, data.calls, data.phone).length, 0) : 0;
 
   function save(blob: Blob, name: string) {
@@ -51,7 +51,7 @@ export default function Packet() {
         <div>{CONTENTS.map(([a, b]) => <div className="card" key={a}><b>{a}</b><br /><span className="mute">{b}</span></div>)}</div>
         <div className="card">
           <p className="mute">Your records and files are saved in this browser. Clearing browser data erases them, so download often.{!LOCKS && " Free while we test."}</p>
-          {paid ? (
+          {canDownload ? (
             <button className="btn" onClick={download} disabled={!data?.calls.length}>Download packet (ZIP)</button>
           ) : (
             <Locked feature="The evidence packet">Download packet (ZIP)</Locked>

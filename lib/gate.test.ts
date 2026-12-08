@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pretendPaid, refusal } from "./gate";
+import { refusal } from "./gate";
 
 describe("refusal", () => {
   it("allows everything while locks are off", () => {
@@ -18,18 +18,5 @@ describe("refusal", () => {
   });
   it("allows a signed-in user who has paid", () => {
     expect(refusal({ locked: true, signInOn: true, email: "a@example.com", paid: true })).toBeNull();
-  });
-});
-
-describe("pretendPaid", () => {
-  it("accepts the pretend cookie on a test copy", () => {
-    expect(pretendPaid("a=1; pretend-paid=1", true)).toBe(true);
-  });
-  it("ignores it on the live site", () => {
-    expect(pretendPaid("pretend-paid=1", false)).toBe(false);
-  });
-  it("does not match a look-alike or missing cookie", () => {
-    expect(pretendPaid("not-pretend-paid=1", true)).toBe(false);
-    expect(pretendPaid(null, true)).toBe(false);
   });
 });
