@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import FilePreview from "@/components/FilePreview";
 import Working from "@/components/Working";
+import UploadHelp from "@/components/UploadHelp";
+import Link from "next/link";
 import { Page, useData } from "@/components/ui";
 import { notesFor, type Suggestions } from "@/lib/autofill";
 import { dateOnly, timeZone } from "@/lib/format";
@@ -163,16 +165,19 @@ export default function Import() {
     <Page back title="Add several at once" sub="Beta. Add your screenshots and voicemails, then check what was found.">
       {!calls && (
         <div className="drops">
+          <p className="mute">Only one call? <Link href="/add">Add it on its own</Link>. That is the usual way.</p>
           <label className="drop">
             <input type="file" id="shots" accept="image/*" multiple onChange={(e) => setShots([...(e.target.files ?? [])].slice(0, 10))} />
             <b>{shots.length ? `${shots.length} screenshot(s) chosen` : "Choose screenshots"}</b>
             <div className="mute">Call history, voicemail list or a voicemail&apos;s screen. Up to 10.</div>
           </label>
+          <UploadHelp kind="screenshot" />
           <label className="drop">
             <input type="file" id="audio" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" multiple onChange={(e) => setAudio([...(e.target.files ?? [])].slice(0, 10))} />
             <b>{audio.length ? `${audio.length} voicemail(s) chosen` : "Choose voicemails"}</b>
             <div className="mute">Optional. Up to 10.</div>
           </label>
+          <UploadHelp kind="voicemail" />
           <div className="card">
             <p className="mute">To read them, your pictures and voicemails are sent through Vercel to OpenAI and Google. Anything visible in a picture is sent, including contact names. This app does not keep a copy.</p>
             <button type="button" className="btn" disabled={busy || !shots.length} onClick={read}>{busy ? "Reading…" : "Send and find calls"}</button>

@@ -55,3 +55,8 @@ nav>div>a.brand{display:none}
 @media (min-width:960px){nav>div>a.brand{display:block;background:none;padding:0 4px;margin-bottom:12px}}
 .spin{display:inline-block;width:1em;height:1em;vertical-align:-.15em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+details.help{margin:-2px 0 14px}details.help summary{list-style:none;display:flex;align-items:center;gap:8px}details.help summary::-webkit-details-marker{display:none}
+.q{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);font-weight:700;line-height:1}
+details.help[open] .q{background:var(--blue);color:var(--onblue)}details.help ol{list-style:decimal;padding-left:22px;margin:6px 0}details.help li{list-style:decimal}
+.eg{margin:10px 0 14px;text-align:center}.eg-phone{display:flex;flex-direction:column;gap:8px;max-width:270px;margin:0 auto;padding:18px 14px;border:3px solid var(--ink);border-radius:26px;background:var(--card);font-size:14px;text-align:left}
+.eg-bar{background:var(--tint);border-radius:8px;padding:6px 8px}.eg-mark{outline:3px solid var(--cta);border-radius:8px;padding:4px 8px;align-self:flex-start;font-weight:600}.eg figcaption{font-size:13px;color:var(--mute);margin-top:6px}

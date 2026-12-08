@@ -3,7 +3,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
 import FilePreview from "@/components/FilePreview";
-import { Chips, Page, Task } from "@/components/ui";
+import UploadHelp from "@/components/UploadHelp";
+import Link from "next/link";
+import { Chips, Page } from "@/components/ui";
 import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
@@ -88,14 +90,16 @@ export default function Add() {
 
   return (
     <Page title="Add a call" sub="Takes about a minute. Only the number and time are required.">
-      <Task href="/import" icon="plus" title="Add several at once (beta)" sub="From call log screenshots and voicemails" />
       <form ref={formRef} onSubmit={submit} className="cols">
         <div className="drops">
           <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
+          <UploadHelp kind="voicemail" />
           {recordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <FilePick onPick={setScreenshots} name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
+          <UploadHelp kind="screenshot" />
           {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
+          <p className="mute">Catching up on a lot of calls? <Link href="/import">Add several at once (beta)</Link></p>
         </div>
         <div className="card">
           <div className="field"><label htmlFor="shown">Number that called</label><input id="shown" name="shown" required inputMode="tel" autoComplete="off" maxLength={40} placeholder="(555) 555-0123" /></div>
