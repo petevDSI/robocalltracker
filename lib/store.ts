@@ -1,5 +1,5 @@
 "use client";
-// Everything about a user's calls stays in this browser (IndexedDB). Nothing here talks to a server.
+// Saved calls and files stay in this browser (IndexedDB). Nothing in this file talks to a server.
 import { EMPTY_PHONE, type Call, type EvidenceFile, type Filing, type Phone } from "./types";
 
 type Stores = "calls" | "files" | "filings" | "settings";

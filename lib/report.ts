@@ -22,7 +22,7 @@ Phone called: ${phone.number || "Not entered"}, ${phone.lineType}, carrier ${pho
 ${each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed"])}
 
 2. RECORDINGS AND CALL MECHANICS
-${each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said: "${c.notes[c.notes.length - 1].text}"`])}
+${each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said${c.notes[c.notes.length - 1].source ? " (machine transcript)" : ""}: "${c.notes[c.notes.length - 1].text}"`])}
 
 3. WHO MAY BE BEHIND IT
 ${each((c) => [c.company && `${c.company} (${nameLabel(c)})`, c.pitch && `selling ${c.pitch}`, c.web && `website or code ${c.web}`])}
@@ -57,6 +57,6 @@ export function callRows(calls: Call[], files: EvidenceFile[], phone: Phone) {
     head,
     ...[...calls]
       .sort((a, b) => a.when.localeCompare(b.when))
-      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" ")]),
+      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1}${n.source ? " machine transcript" : ""} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" ")]),
   ];
 }

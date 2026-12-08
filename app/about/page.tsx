@@ -8,7 +8,7 @@ export default function About() {
       <main className="wrap page">
         <div className="cols">
           <div>
-            <div className="card"><h3>Your privacy</h3><p className="mute">Calls, recordings and your phone details stay in this browser and are not sent to us. The only thing stored on our server is feedback you choose to send. The page loads its fonts from Google.</p></div>
+            <div className="card"><h3>Your privacy</h3><p className="mute">Calls, recordings and your phone details are saved in this browser. If you turn on automatic fill-in, the voicemail and screenshot you attach are sent through Vercel to OpenAI and Google to be read; this app does not keep a copy. The only thing stored on our server is feedback you choose to send. The page loads its fonts from Google.</p></div>
             <div className="card"><h3>Planned pricing</h3><p className="mute">Logging calls is free. A paid plan is planned at $2.99 a month or $29.99 a year, renewing automatically until cancelled. Nothing is for sale yet and no payment is taken.</p></div>
           </div>
           <FeedbackForm />

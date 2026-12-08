@@ -7,7 +7,7 @@ export type Phone = {
   consent: string;
 };
 
-export type Note = { text: string; at: string };
+export type Note = { text: string; at: string; source?: "machine" };
 
 export type Call = {
   id: string;

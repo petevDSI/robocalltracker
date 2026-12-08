@@ -69,7 +69,7 @@ export default function CallDetail() {
           <h2>Evidence</h2>
           {files.length ? files.map((f) => <Evidence key={f.id} file={f} />) : <div className="card">No file attached. You entered this call by hand.</div>}
           <h2>What they said</h2>
-          {call.notes.map((n, i) => <div className="quote" key={n.at}><div className="mute">{i ? `Correction ${i}` : "First version, kept as is"}</div>{n.text}</div>)}
+          {call.notes.map((n, i) => <div className="quote" key={n.at + i}><div className="mute">{i ? `Correction ${i}` : n.source ? "Machine transcript, kept as is" : "First version, kept as is"}</div>{n.text}</div>)}
           <form onSubmit={addNote} className="card">
             <label htmlFor="fix">{call.notes.length ? "Fix a mistake" : "Add what was said"}</label>
             <textarea key={call.notes.length} id="fix" name="fix" rows={4} maxLength={4000} defaultValue={call.notes.at(-1)?.text} />
