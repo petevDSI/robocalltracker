@@ -21,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <footer className="wrap">
           RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment.{" "}
-          <Link href="/about">Contact us</Link>{TEST_COPY && <> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></>}
+          <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link>{TEST_COPY && <> · <Link href="/terms">Terms</Link></>}
         </footer>
         <Nav />
       </body>
