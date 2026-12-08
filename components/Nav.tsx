@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "./Logo";
 import Icon, { type IconName } from "./Icon";
 
 const ITEMS: [string, IconName, string][] = [
@@ -17,7 +18,7 @@ export default function Nav() {
   return (
     <nav aria-label="Main">
       <div>
-        <b className="brand">RoboCall Tracker</b>
+        <Link className="brand" href="/" aria-label="RoboCall Tracker front page"><Logo /></Link>
         {ITEMS.map(([href, icon, label]) => (
           <Link key={href} href={href} className={href === "/add" ? "add" : ""} aria-current={path === href || (href === "/calls" && path.startsWith("/call/")) ? "page" : undefined}>
             {href === "/add" ? <span><Icon name={icon} /></span> : <Icon name={icon} />}

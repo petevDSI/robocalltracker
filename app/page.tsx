@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import "./landing.css";
 
 const Start = () => (
@@ -38,7 +39,7 @@ export default function Front() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }} />
       <div className="lp-hero">
         <header className="in lp-bar">
-          <b>RoboCall Tracker</b>
+          <Logo onDark />
           <div>
             <a className="hide" href="#how">How it works</a>
             <a className="hide" href="#pricing">Pricing</a>
@@ -125,6 +126,7 @@ export default function Front() {
 
       <section className="lp-welcome">
         <div className="in">
+          <Logo onDark stacked />
           <h2>Welcome in. Start with your last call.</h2>
           <p>The number and the time are enough to begin.</p>
           <div className="lp-actions"><Start /></div>
@@ -132,7 +134,8 @@ export default function Front() {
       </section>
 
       <footer className="in lp-foot">
-        RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link>
+        <Logo />
+        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link></p>
       </footer>
     </div>
   );
