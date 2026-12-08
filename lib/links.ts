@@ -1,7 +1,7 @@
 export const AGENCIES: [string, string][] = [
   ["https://reportfraud.ftc.gov/", "Federal Trade Commission"],
   ["https://consumercomplaints.fcc.gov/", "Federal Communications Commission"],
-  ["https://ncdoj.gov/report-robocalls/", "NC Attorney General"],
+  ["https://www.usa.gov/state-attorney-general", "Your state attorney general (pick your state)"],
 ];
 export const CARRIERS: [string, string][] = [
   ["AT&T", "https://www.att.com/support/how-to/robocalling"],

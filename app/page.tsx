@@ -23,7 +23,7 @@ const BARS = "9f2c41d8a07be3b5c6a19d4e7f20b8ac53d1";
 const STEPS = [
   ["1. Save the call", "Type the number and time. Add the voicemail and a screenshot. The app does not record calls.", "About a minute"],
   ["2. See what matters", "Late-night calls, calls after you said stop and shared callback numbers get flagged.", "Flags, not verdicts"],
-  ["3. Report it", "Paste your summary into the FTC, FCC or North Carolina Attorney General form.", "You review and send"],
+  ["3. Report it", "Paste your summary into the FTC, FCC or your state attorney general's complaint form.", "You review and send"],
   ["4. Hand it to a lawyer", "Download one file with your timeline, spreadsheet and original recordings.", "One ZIP file"],
 ];
 

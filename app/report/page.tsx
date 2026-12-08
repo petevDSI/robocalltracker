@@ -35,7 +35,7 @@ export default function Report() {
           <div className="card">
             {data?.filings.length ? data.filings.map((f) => <p key={f.id}><b>{f.where}</b><br /><span className="mute">{f.ref}, {dateOnly(f.date)}</span></p>) : <p className="mute">Nothing recorded yet.</p>}
             <form onSubmit={record}>
-              <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where"><option>FTC</option><option>FCC</option><option>NC Attorney General</option><option>Carrier abuse report</option></select></div>
+              <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where"><option>FTC</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
               <div className="field"><label htmlFor="carrier">Carrier name, if a carrier</label><input id="carrier" name="carrier" maxLength={60} /></div>
               <div className="field"><label htmlFor="ref">Confirmation or ticket number</label><input id="ref" name="ref" required maxLength={80} /></div>
               <div className="field"><label htmlFor="date">Date sent</label><input id="date" name="date" type="date" required /></div>
