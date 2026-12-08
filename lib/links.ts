@@ -1,6 +1,6 @@
 export const AGENCIES: [string, string][] = [
   ["https://reportfraud.ftc.gov/", "Federal Trade Commission"],
-  ["https://consumercomplaints.fcc.gov/", "Federal Communications Commission"],
+  ["https://consumercomplaints.fcc.gov/hc/en-us/requests/new?ticket_form_id=39744", "Federal Communications Commission"],
   ["https://www.usa.gov/state-attorney-general", "Your state attorney general (pick your state)"],
 ];
 export const CARRIERS: [string, string][] = [
