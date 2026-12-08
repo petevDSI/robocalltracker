@@ -53,3 +53,5 @@ body:has(.lp){padding:0}body:has(.lp)>footer{display:none}
 nav .logo{font-size:16px;gap:8px}nav .logo svg{width:30px;height:30px}
 nav>div>a.brand{display:none}
 @media (min-width:960px){nav>div>a.brand{display:block;background:none;padding:0 4px;margin-bottom:12px}}
+.spin{display:inline-block;width:1em;height:1em;vertical-align:-.15em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import FilePreview from "@/components/FilePreview";
+import Working from "@/components/Working";
 import { Page, useData } from "@/components/ui";
 import { notesFor, type Suggestions } from "@/lib/autofill";
 import { dateOnly, timeZone } from "@/lib/format";
@@ -14,7 +15,7 @@ import type { Call } from "@/lib/types";
 
 const CONSENT = "autofill-ok"; // the same choice as on Add a call
 
-type Draft = Found & { save: boolean; outcome: string };
+type Draft = Found & { save: boolean; outcome: string; manual?: boolean };
 type Recording = { file: File; seconds: number; words: string; fields: Suggestions; call: string; suggested: boolean; confirmed: boolean };
 
 const lengthOf = (file: File) =>
@@ -45,6 +46,7 @@ export default function Import() {
   const [calls, setCalls] = useState<Draft[] | null>(null);
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [status, setStatus] = useState("");
+  const [done, setDone] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
@@ -54,6 +56,7 @@ export default function Import() {
     localStorage.setItem(CONSENT, "yes");
     setBusy(true);
     setError("");
+    setDone(0);
     const failed: string[] = [];
     const rows: Row[] = [];
     for (const [i, file] of shots.entries()) {
@@ -64,6 +67,7 @@ export default function Import() {
       } catch {
         failed.push(file.name);
       }
+      setDone((n) => n + 1);
     }
     const heard: Recording[] = [];
     for (const [i, file] of audio.entries()) {
@@ -77,6 +81,7 @@ export default function Import() {
         failed.push(file.name);
       }
       heard.push(rec);
+      setDone((n) => n + 1);
     }
     const found = findCalls(rows);
     const picks = suggestMatches(heard, found);
@@ -89,11 +94,35 @@ export default function Import() {
 
   const editCall = (key: string, change: Partial<Draft>) => setCalls((all) => all!.map((c) => (c.key === key ? { ...c, ...change } : c)));
   const editRec = (i: number, change: Partial<Recording>) => setRecordings((all) => all.map((r, n) => (n === i ? { ...r, ...change } : r)));
-  const name = (c: Draft) => `${c.number}, ${c.date ? dateOnly(c.date) : "no date"}${c.time ? ` ${c.time}` : ""}`;
+  /** Link a recording to a call, or to a new one the pictures did not show. */
+  function pick(i: number, value: string) {
+    let key = value;
+    if (value === "new") {
+      key = `new-${crypto.randomUUID()}`;
+      const added: Draft = { key, manual: true, number: "", date: "", time: "", dateGuessed: false, seconds: Math.round(recordings[i].seconds), words: "", voicemail: true, shots: [], save: false, outcome: "Voicemail" };
+      setCalls((all) => [...all!, added]);
+    }
+    // An entry the user opened and never typed in is thrown away.
+    const old = recordings[i].call;
+    setCalls((all) => all!.filter((c) => !(c.key === old && old !== key && c.manual && !c.number && !c.date && !c.time)));
+    editRec(i, { call: key, suggested: false, confirmed: false });
+  }
+  /** The same fields appear on the voicemail card and in the call list. */
+  const fields = (c: Draft, id: string) => (
+    <>
+      {c.manual && <div className="field"><label htmlFor={`${id}-number`}>Number that called</label><input id={`${id}-number`} inputMode="tel" autoComplete="off" maxLength={40} value={c.number} onChange={(e) => editCall(c.key, { number: e.target.value })} /></div>}
+      <div className="field"><label htmlFor={`${id}-date`}>Date of the call</label><input id={`${id}-date`} type="date" value={c.date} onChange={(e) => editCall(c.key, { date: e.target.value, dateGuessed: false })} /></div>
+      {c.dateGuessed && <p className="mute">Date worked out from the weekday on another screenshot. Check it.</p>}
+      <div className="field"><label htmlFor={`${id}-time`}>Time of the call</label><input id={`${id}-time`} type="time" value={c.time} onChange={(e) => editCall(c.key, { time: e.target.value })} /></div>
+      {!c.time && <p className="mute">Not filled in. Open the call on your phone to see it.</p>}
+    </>
+  );
+  const name = (c: Draft) => `${c.number || "New call"}, ${c.date ? dateOnly(c.date) : "no date"}${c.time ? ` ${c.time}` : ""}`;
   const saved = (c: Draft) => !!data?.calls.some((x) => digits(x.shown) === digits(c.number) && x.when.startsWith(`${c.date}T${c.time}`) && c.date !== "");
   const chosen = calls?.filter((c) => c.save) ?? [];
 
   async function save() {
+    if (chosen.some((c) => digits(c.number).length !== 10)) return setError("Enter the 10-digit number for each ticked call.");
     const gap = chosen.find((c) => !c.date || !c.time);
     if (gap) return setError(`Enter the date and time for ${gap.number}, or untick it.`);
     const unsure = recordings.find((r) => !r.confirmed && chosen.some((c) => c.key === r.call));
@@ -147,7 +176,7 @@ export default function Import() {
           <div className="card">
             <p className="mute">To read them, your pictures and voicemails are sent through Vercel to OpenAI and Google. Anything visible in a picture is sent, including contact names. This app does not keep a copy.</p>
             <button type="button" className="btn" disabled={busy || !shots.length} onClick={read}>{busy ? "Reading…" : "Send and find calls"}</button>
-            <p role="status">{status}</p>
+            {busy && <Working label={status || "Starting…"} done={done} total={shots.length + audio.length} />}
           </div>
         </div>
       )}
@@ -162,11 +191,13 @@ export default function Import() {
               {r.words && <p className="mute">Heard: {r.words.slice(0, 160)}{r.words.length > 160 && "…"}</p>}
               <div className="field">
                 <label htmlFor={`rec-${i}`}>{r.suggested ? "Suggested call (check it)" : "Which call is this?"}</label>
-                <select id={`rec-${i}`} value={r.call} onChange={(e) => editRec(i, { call: e.target.value, suggested: false, confirmed: false })}>
+                <select id={`rec-${i}`} value={r.call} onChange={(e) => pick(i, e.target.value)}>
                   <option value="">Not sure</option>
                   {calls.map((c) => <option key={c.key} value={c.key}>{name(c)}</option>)}
+                  <option value="new">Not listed: enter this call</option>
                 </select>
               </div>
+              {calls.filter((c) => c.key === r.call).map((c) => <div key={c.key}>{fields(c, `r${i}`)}</div>)}
               {r.call && <label className="check"><input type="checkbox" checked={r.confirmed} onChange={(e) => { editRec(i, { confirmed: e.target.checked }); if (e.target.checked) editCall(r.call, { save: true }); }} /> I listened. This is the right call.</label>}
             </div>
           ))}
@@ -175,13 +206,10 @@ export default function Import() {
           <p className="mute">Tick only the unwanted calls. Leave out friends and coworkers.</p>
           {calls.map((c) => (
             <div className="card" key={c.key}>
-              <label className="check"><input type="checkbox" checked={c.save} onChange={(e) => editCall(c.key, { save: e.target.checked })} /> <b className="num">{c.number}</b></label>
+              <label className="check"><input type="checkbox" checked={c.save} onChange={(e) => editCall(c.key, { save: e.target.checked })} /> <b className="num">{c.number || "New call"}</b></label>
               <p className="mute">{[c.voicemail ? "Voicemail" : "No voicemail shown", c.seconds && `${c.seconds} sec`, c.words && `"${c.words.slice(0, 90)}…"`].filter(Boolean).join(", ")}</p>
               {saved(c) && <p className="error">Already in your record.</p>}
-              <div className="field"><label htmlFor={`d-${c.key}`}>Date</label><input id={`d-${c.key}`} type="date" value={c.date} onChange={(e) => editCall(c.key, { date: e.target.value, dateGuessed: false })} /></div>
-              {c.dateGuessed && <p className="mute">Date worked out from the weekday on another screenshot. Check it.</p>}
-              <div className="field"><label htmlFor={`t-${c.key}`}>Time</label><input id={`t-${c.key}`} type="time" value={c.time} onChange={(e) => editCall(c.key, { time: e.target.value })} /></div>
-              {!c.time && <p className="mute">Not in these pictures. Open the call on your phone to see it.</p>}
+              {fields(c, `c-${c.key}`)}
             </div>
           ))}
           {!calls.length && <div className="card">No calls with a phone number were found. Add calls one at a time instead.</div>}

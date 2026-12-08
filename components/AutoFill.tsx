@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Suggestions } from "@/lib/autofill";
 import { shrink } from "@/lib/shrink";
+import Working from "./Working";
 
 const CONSENT = "autofill-ok";
 
@@ -99,7 +100,7 @@ export default function AutoFill({
       <b>Fill in the form for me (beta)</b>
       {agreed ? (
         <>
-          <p role="status">{status}</p>
+          {status === "Reading your files…" ? <Working label={status} /> : <p role="status">{status}</p>}
           <button type="button" className="link" onClick={() => { localStorage.removeItem(CONSENT); setAgreed(false); }}>Turn off automatic fill-in</button>
         </>
       ) : (
