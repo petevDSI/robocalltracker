@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NOT_LEGAL } from "@/lib/notice";
 import AccountButton from "@/components/AccountButton";
 import { LOCKS, PAID_FEATURES, PRICE } from "@/lib/paid";
 import Logo from "@/components/Logo";
@@ -146,7 +147,7 @@ export default function Front() {
 
       <footer className="in lp-foot">
         <Logo />
-        <p>RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment. <Link href="/about">About and feedback</Link>{LOCKS && <> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></>}</p>
+        <p>RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment. <Link href="/about">Contact us</Link>{LOCKS && <> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></>}</p>
       </footer>
     </div>
   );

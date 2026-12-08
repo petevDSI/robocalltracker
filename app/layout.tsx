@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { NOT_LEGAL } from "@/lib/notice";
 import Nav from "@/components/Nav";
 import { TEST_COPY } from "@/lib/paid";
 import "./globals.css";
@@ -19,8 +20,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <footer className="wrap">
-          RoboCall Tracker organizes your records. It is not a law firm, does not give legal advice and does not promise any payment.{" "}
-          <Link href="/about">About, pricing and feedback</Link>{TEST_COPY && <> · <Link href="/privacy">Privacy</Link></>}
+          RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment.{" "}
+          <Link href="/about">Contact us</Link>{TEST_COPY && <> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></>}
         </footer>
         <Nav />
       </body>

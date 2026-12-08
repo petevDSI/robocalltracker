@@ -1,6 +1,7 @@
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { callRows, csv, summary } from "./report";
 import type { Data } from "./store";
+import { NOT_LEGAL } from "./notice";
 import { sha256 } from "./store";
 
 const safe = (name: string) => name.replace(/[^\w.\- ]+/g, "_").replace(/^\.+/, "_").slice(-80);
@@ -14,7 +15,7 @@ export async function buildPacket({ calls, files, filings, phone, lookups, manag
     zip[path] = [new Uint8Array(await f.blob.arrayBuffer()), { level: 0 }];
     manifest.push([path, f.name, String(f.size), f.sha256, now, now === f.sha256 ? "Yes" : "NO", f.addedAt]);
   }
-  zip["summary.txt"] = strToU8(`RoboCall Tracker evidence summary\nExported ${new Date().toISOString()}\n\n${summary(calls, files, filings, phone, managers)}\n`);
+  zip["summary.txt"] = strToU8(`RoboCall Tracker evidence summary\nExported ${new Date().toISOString()}\n${NOT_LEGAL}\n\n${summary(calls, files, filings, phone, managers)}\n`);
   zip["calls.csv"] = strToU8(csv(callRows(calls, files, phone, lookups, managers)));
   zip["filings.csv"] = strToU8(csv([["Sent to", "Confirmation or ticket", "Date"], ...filings.map((f) => [f.where, f.ref, f.date])]));
   zip["file-fingerprints.csv"] = strToU8(csv(manifest));

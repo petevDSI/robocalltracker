@@ -27,7 +27,7 @@ const SECTIONS: [string, string[]][] = [
     "Stripe keeps your email address, card details, charges and the time you agreed to automatic renewal. We can see your email, plan, payment history and how many carrier lookups you used this month.",
     "Deleting your account does not erase Stripe's payment records, which are kept as tax and accounting rules require.",
   ]],
-  ["Feedback", ["If you send feedback, we keep what you write and your answer about paying. Leave out names, phone numbers and other personal details."]],
+  ["Contacting us", ["If you use the contact form, your name, email address and message are emailed to us through Resend. We use them to answer you. Leave out card, bank and Social Security numbers."]],
   ["Companies that help run the service", [
     "Vercel hosts the site. Neon stores the database and handles sign-in. Resend delivers our email. Stripe takes payments. Google serves the fonts. OpenAI and Google read files for fill-in, and Telnyx looks up carriers.",
     "Like any website, these services receive technical information such as your IP address and browser type when your browser connects.",
@@ -50,7 +50,7 @@ export default function Privacy() {
           {paragraphs.map((p) => <p className="mute" key={p}>{p}</p>)}
         </div>
       ))}
-      <div className="card"><h3>Questions</h3><p className="mute">Use the <Link href="/about">feedback form</Link>.</p></div>
+      <div className="card"><h3>Questions</h3><p className="mute">Use the <Link href="/about">contact form</Link>.</p></div>
     </Page>
   );
 }

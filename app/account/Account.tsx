@@ -97,7 +97,7 @@ export default function Account() {
             forgetPlan();
             reset();
             setUser(null);
-          }, "Could not delete the account. Sign out, sign in again and retry, or tell us through feedback.");
+          }, "Could not delete the account. Sign out, sign in again and retry, or write to us on the Contact us page.");
         }}>
           {confirmDelete ? "Tap again to delete your account for good" : "Delete my account"}
         </button>

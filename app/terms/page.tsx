@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/ui";
+import { NOT_LEGAL } from "@/lib/notice";
 
 export const metadata: Metadata = { title: "Terms · RoboCall Tracker" };
 
 const SECTIONS: [string, string[]][] = [
   ["What this is", [
     "RoboCall Tracker helps you keep records of unwanted calls and prepare reports. By using it you agree to these terms. It is for adults in the United States.",
-    "We are not a law firm and do not give legal advice. Flags and summaries are not a finding that any call broke the law. We do not promise that calls will stop or that you will receive money. Deadlines apply to legal claims, so talk to a lawyer in time.",
+    NOT_LEGAL,
+    "This includes flags, summaries, copied text, the filled-in FCC form and the evidence packet. They are organized notes from what you entered, for you to check. Anything you send or file is your own statement. Flags and summaries are not a finding that any call broke the law. We do not promise that calls will stop or that you will receive money. Deadlines apply to legal claims, so talk to a lawyer in time.",
   ]],
   ["Your records", [
     "Your calls and files are saved in the browser you use. We cannot recover them if the browser data is cleared or the device is lost. Keep your original voicemails and download copies often.",
@@ -46,7 +48,7 @@ export default function Terms() {
           {paragraphs.map((p) => <p className="mute" key={p}>{p}</p>)}
         </div>
       ))}
-      <div className="card"><h3>Questions</h3><p className="mute">Use the <Link href="/about">feedback form</Link>. See also the <Link href="/privacy">privacy policy</Link>.</p></div>
+      <div className="card"><h3>Questions</h3><p className="mute">Use the <Link href="/about">contact form</Link>. See also the <Link href="/privacy">privacy policy</Link>.</p></div>
     </Page>
   );
 }
