@@ -37,7 +37,7 @@ const SECTIONS: [string, string[]][] = [
     "We do not send your records to law firms or Attorneys General. If we offer that later, we will ask you first and update this policy.",
     "We may disclose information we hold if the law requires it.",
   ]],
-  ["Who this is for", ["RoboCall Tracker is meant for adults in the United States."]],
+  ["Who we are and who this is for", ["RoboCall Tracker is run by RoboCall Tracker LLC. It is meant for adults in the United States."]],
   ["Changes", ["If we change this policy, we will update this page and its date. We will not apply a major change to information already collected without asking."]],
 ];
 
