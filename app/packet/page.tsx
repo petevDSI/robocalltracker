@@ -38,7 +38,7 @@ export default function Packet() {
       <div className="cols">
         <div>{CONTENTS.map(([a, b]) => <div className="card" key={a}><b>{a}</b><br /><span className="mute">{b}</span></div>)}</div>
         <div className="card">
-          <p className="mute">Your calls are saved only in this browser. Clearing browser data erases them, so download often. Free while we test.</p>
+          <p className="mute">Your records and files are saved in this browser. Clearing browser data erases them, so download often. Free while we test.</p>
           <button className="btn" onClick={download} disabled={!data?.calls.length}>Download packet (ZIP)</button>
           {status && <p className="mute" role="status">{status}</p>}
         </div>

@@ -5,6 +5,7 @@ export type Phone = {
   dncDate: string; // YYYY-MM-DD
   dncProofId: string;
   consent: string;
+  state?: string; // two letters, optional
 };
 
 export type Note = { text: string; at: string };

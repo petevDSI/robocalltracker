@@ -6,3 +6,16 @@ create table if not exists feedback (
   created_at timestamptz not null default now()
 );
 create index if not exists feedback_created_at_idx on feedback (created_at);
+
+-- Facts about reported calls, for totals only. No user ID, and only the day received (not the time).
+create table if not exists call_stats (
+  id bigint generated always as identity primary key,
+  shown text not null check (shown ~ '^([0-9]{10})?$'),
+  callback text not null check (callback ~ '^([0-9]{10})?$'),
+  call_date date not null,
+  call_hour smallint not null check (call_hour between 0 and 23),
+  voice text not null,
+  state text not null,
+  received_on date not null default current_date
+);
+create index if not exists call_stats_received_on_idx on call_stats (received_on);
