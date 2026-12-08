@@ -114,7 +114,7 @@ export default function AutoFill({
         </>
       ) : (
         <>
-          <p className="mute">To do this, your voicemail and screenshot are sent through Vercel to OpenAI and Google to be read. Your saved calls stay on this device. This stays on until you turn it off.</p>
+          <p className="mute">To do this, your voicemail and screenshot are sent through Vercel to OpenAI and Google to be read. This app does not keep a copy. This stays on until you turn it off.</p>
           <button type="button" className="btn" onClick={() => { localStorage.setItem(CONSENT, "yes"); setAgreed(true); }}>Send and fill in</button>
         </>
       )}

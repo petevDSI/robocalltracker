@@ -5,7 +5,7 @@ import "./landing.css";
 const Start = () => (
   <>
     <Link className="go-btn" href="/calls">Start tracking free</Link>
-    <span className="trust">No account. No card. Your calls are saved on your device.</span>
+    <span className="trust">No account. No card. Recordings are saved on your device.</span>
   </>
 );
 
@@ -30,7 +30,7 @@ const STEPS = [
 const FAQ = [
   ["Will this stop the calls?", "No app can promise that. Reports give agencies and phone companies the details they use to trace and block callers, and your record shows what happened if a caller keeps going."],
   ["Will I get money?", "We can't promise any payment. Federal and state laws let people take action over some illegal calls, but not every call qualifies and collecting is not guaranteed. A lawyer can tell you what applies to you."],
-  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. It does not sync between devices yet, and clearing browser data erases it, so download your packet often and keep your original voicemails."],
+  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download your packet often and keep your original voicemails."],
 ];
 
 export default function Front() {
@@ -99,7 +99,7 @@ export default function Front() {
         <div className="in">
           <h2>Careful with your evidence and your privacy</h2>
           <div className="lp-three">
-            <div><h3>Your calls stay with you</h3><p>Call details and recordings are saved on your device. They are sent out only if you turn on automatic fill-in.</p></div>
+            <div><h3>Your recordings stay with you</h3><p>Recordings are saved on your device and sent out only if you turn on automatic fill-in. Your own phone number is not sent to us. A few facts about each new call go into our statistics, and you can turn that off.</p></div>
             <div><h3>Changes can be checked</h3><p>Each file gets a fingerprint. Corrections to your notes are added alongside the first version, which stays.</p></div>
             <div><h3>No guessing at names</h3><p>A company you only heard or looked up is marked as not verified.</p></div>
           </div>

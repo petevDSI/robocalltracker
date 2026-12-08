@@ -1,12 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
 import { Chips, Page } from "@/components/ui";
 import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
-import { addFile, saveCall } from "@/lib/store";
+import { toStat, VOICES } from "@/lib/stats";
+import { addFile, loadData, loadShareStats, saveCall, saveShareStats, sendStat } from "@/lib/store";
 import type { Call } from "@/lib/types";
 
 function FilePick({ label, hint, accept, name, onPick }: { label: string; hint: string; accept: string; name: string; onPick: (files: File[]) => void }) {
@@ -30,6 +31,9 @@ export default function Add() {
   const [screenshots, setScreenshots] = useState<File[]>([]);
   const [reading, setReading] = useState(false);
   const transcript = useRef("");
+  // null until the saved choice is read, so nothing is sent against the user's wishes.
+  const [share, setShare] = useState<boolean | null>(null);
+  useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -73,6 +77,7 @@ export default function Add() {
         createdAt: new Date().toISOString(),
       };
       await saveCall(call);
+      if (share) await loadData().then((d) => sendStat(toStat(call, d.phone)), () => {});
       router.push(`/call/${call.id}`);
     } catch {
       setError("Could not save. Your phone may be out of space, or private browsing is on.");
@@ -97,7 +102,7 @@ export default function Add() {
           </div>
           <label className="check"><input type="checkbox" name="confirmed" /> I checked this date and time against my phone&apos;s call log</label>
           <fieldset><legend>What happened?</legend><Chips name="outcome" options={["Voicemail", "Answered", "Missed call", "Blocked"]} defaultValue="Voicemail" /></fieldset>
-          <fieldset><legend>Who was speaking?</legend><Chips name="voice" options={["Recorded message", "AI voice", "Live person", "Silence", "Not sure"]} defaultValue="Not sure" /></fieldset>
+          <fieldset><legend>Who was speaking?</legend><Chips name="voice" options={VOICES} defaultValue="Not sure" /></fieldset>
           <fieldset><legend>Did you ask them to stop?</legend><Chips name="askedStop" options={["No", "Yes"]} defaultValue="No" /></fieldset>
           <div className="field"><label htmlFor="callback">Number they asked you to call back</label><input id="callback" name="callback" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Leave blank if none" /></div>
           <p className="mute">Add more if you have it. Time zone: {timeZone()}.</p>
@@ -125,6 +130,11 @@ export default function Add() {
             <fieldset><legend>Money lost or payment tried?</legend><Chips name="money" options={["No", "Payment tried", "Money lost"]} defaultValue="No" /></fieldset>
             <fieldset><legend>Disruption</legend><Chips multiple name="disruption" options={["Missed medical call", "Missed work call", "Used battery or minutes", "Woke or disturbed me"]} /></fieldset>
           </details>
+          <label className="check">
+            <input type="checkbox" checked={share ?? false} disabled={share === null} onChange={(e) => { setShare(e.target.checked); void saveShareStats(e.target.checked); }} />
+            Add this call to our statistics
+          </label>
+          <p className="mute">Sends us the caller&apos;s numbers, the date and hour, the type of voice and your state if you set it. Not your name or number, recordings or notes. Once sent, it can&apos;t be removed.</p>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" disabled={busy || reading}>{reading ? "Reading your files…" : busy ? "Saving…" : "Save call"}</button>
         </div>

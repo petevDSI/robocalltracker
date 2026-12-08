@@ -1,5 +1,6 @@
 "use client";
-// Saved calls and files stay in this browser (IndexedDB). Nothing in this file talks to a server.
+// A user's calls and files are kept in this browser (IndexedDB). The one thing sent out is sendStat, below.
+import type { Stat } from "./stats";
 import { EMPTY_PHONE, type Call, type EvidenceFile, type Filing, type Phone } from "./types";
 
 type Stores = "calls" | "files" | "filings" | "settings";
@@ -46,6 +47,14 @@ export const saveCall = (call: Call) => run("calls", "readwrite", (s) => s.put(c
 export const saveFiling = (filing: Filing) => run("filings", "readwrite", (s) => s.put(filing));
 export const savePhone = (phone: Phone) => run("settings", "readwrite", (s) => s.put(phone, "phone"));
 
+/** On unless the user has turned it off. */
+export const loadShareStats = async () => (await run<boolean | undefined>("settings", "readonly", (s) => s.get("shareStats"))) ?? true;
+export const saveShareStats = (on: boolean) => run("settings", "readwrite", (s) => s.put(on, "shareStats"));
+
+/** Best effort: a failure here must never affect the saved call. */
+export const sendStat = (stat: Stat) =>
+  void fetch("/api/stats", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(stat), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
+
 export async function deleteCall(call: Call) {
   for (const id of call.fileIds) await run("files", "readwrite", (s) => s.delete(id));
   await run("calls", "readwrite", (s) => s.delete(call.id));
@@ -77,5 +86,7 @@ const guessType = (name: string) =>
   /\.(m4a|mp3|wav|amr|aac|caf|ogg)$/i.test(name) ? "audio/unknown" : /\.(png|jpe?g|heic|webp)$/i.test(name) ? "image/unknown" : "application/octet-stream";
 
 export async function eraseEverything() {
+  const shareStats = await loadShareStats();
   for (const store of ["calls", "files", "filings", "settings"] as const) await run(store, "readwrite", (s) => s.clear());
+  await saveShareStats(shareStats); // erasing data must not switch statistics back on
 }
