@@ -47,7 +47,7 @@ describe("describeLookup", () => {
 
 describe("FCC_PAGE", () => {
   it("shows a name for the link, not a web address", () => {
-    expect(FCC_PAGE).toEqual(["the FCC", "https://consumercomplaints.fcc.gov/"]);
+    expect(FCC_PAGE).toEqual(["the FCC", "https://consumercomplaints.fcc.gov/hc/en-us/requests/new?ticket_form_id=39744"]);
   });
 });
 
