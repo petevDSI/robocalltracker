@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Suggestions } from "@/lib/autofill";
 import { shrink } from "@/lib/shrink";
 import Working from "./Working";
+import { Locked, usePaid } from "./Paid";
 
 const CONSENT = "autofill-ok";
 
@@ -52,6 +53,7 @@ export default function AutoFill({
   onBusy: (busy: boolean) => void;
 }) {
   const [agreed, setAgreed] = useState(false);
+  const paid = usePaid();
   const [status, setStatus] = useState("");
   const mine = useRef(new Map<string, string>());
   const hasFiles = !!recording || screenshots.length > 0;
@@ -63,7 +65,7 @@ export default function AutoFill({
     // A different recording means the earlier transcript no longer belongs to this call.
     if (heard.current !== recording) onTranscript("");
     heard.current = recording;
-    if (!agreed || !hasFiles || !form.current) return;
+    if (!paid || !agreed || !hasFiles || !form.current) return;
     const abort = new AbortController();
     onBusy(true);
     setStatus("Reading your files…");
@@ -92,13 +94,18 @@ export default function AutoFill({
       abort.abort();
       onBusy(false);
     };
-  }, [agreed, recording, screenshots]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [paid, agreed, recording, screenshots]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!hasFiles) return null;
   return (
     <div className="card">
       <b>Fill in the form for me (beta)</b>
-      {agreed ? (
+      {!paid ? (
+        <>
+          <p className="mute">Reads your voicemail and screenshot and fills in the fields. You can still type them yourself for free.</p>
+          <Locked feature="Transcripts and automatic fill-in">Send and fill in</Locked>
+        </>
+      ) : agreed ? (
         <>
           {status === "Reading your files…" ? <Working label={status} /> : <p role="status">{status}</p>}
           <button type="button" className="link" onClick={() => { localStorage.removeItem(CONSENT); setAgreed(false); }}>Turn off automatic fill-in</button>

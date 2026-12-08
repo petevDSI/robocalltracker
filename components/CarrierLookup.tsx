@@ -5,6 +5,7 @@ import { digits } from "@/lib/rules";
 import { saveLookup } from "@/lib/store";
 import type { Manager } from "@/lib/tollfree";
 import TollFreeManager from "./TollFreeManager";
+import { Locked, usePaid } from "./Paid";
 
 const link = ([name, url]: [string, string]) => (
   <p><a href={url} target="_blank" rel="noopener noreferrer">Report to {name}</a></p>
@@ -14,6 +15,7 @@ const link = ([name, url]: [string, string]) => (
 export default function CarrierLookup({ title, note, number, saved, manager, onSaved }: { title: string; note: string; number: string; saved?: Lookup; manager?: Manager; onSaved: () => unknown }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const paid = usePaid();
 
   async function run() {
     setBusy(true);
@@ -46,6 +48,8 @@ export default function CarrierLookup({ title, note, number, saved, manager, onS
           <p>{describeLookup(saved)}</p>
           {link(page ?? FCC_PAGE)}
         </>
+      ) : !paid ? (
+        <Locked feature="Carrier lookup">Look up carrier</Locked>
       ) : (
         <button type="button" className="btn" disabled={busy} onClick={run}>{busy ? "Looking up…" : "Look up carrier"}</button>
       )}

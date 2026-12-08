@@ -4,10 +4,13 @@ import { Page, useData } from "@/components/ui";
 import { STATES } from "@/lib/stats";
 import { addFile, eraseEverything, loadShareStats, savePhone, saveShareStats } from "@/lib/store";
 import type { Phone } from "@/lib/types";
+import { Locked, usePaid } from "@/components/Paid";
+import { LOCKS } from "@/lib/paid";
 
 export default function MyPhone() {
   const { data, error, reload } = useData();
   const [message, setMessage] = useState("");
+  const paid = usePaid();
   const [confirmErase, setConfirmErase] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
@@ -42,6 +45,14 @@ export default function MyPhone() {
               <input type="file" accept="image/*,.pdf" onChange={async (e) => { const f = e.target.files?.[0]; if (f) await update({ dncProofId: (await addFile(f)).id }); }} />
               <b>Attach your confirmation</b><div className="mute">Screenshot or PDF</div>
             </label>
+          )}
+          {LOCKS && (
+            <>
+              <h2>All your devices</h2>
+              <div className="card">
+                {paid ? <p className="mute">Still being built. Your records are only in this browser for now.</p> : <Locked feature="Access across your devices">Use on all your devices</Locked>}
+              </div>
+            </>
           )}
           <h2>Call statistics</h2>
           <div className="card">

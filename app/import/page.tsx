@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import FilePreview from "@/components/FilePreview";
 import Working from "@/components/Working";
+import { Locked, usePaid } from "@/components/Paid";
 import UploadHelp from "@/components/UploadHelp";
 import Link from "next/link";
 import { Page, useData } from "@/components/ui";
@@ -49,6 +50,7 @@ export default function Import() {
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [status, setStatus] = useState("");
   const [done, setDone] = useState(0);
+  const paid = usePaid();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
@@ -180,7 +182,11 @@ export default function Import() {
           <UploadHelp kind="voicemail" />
           <div className="card">
             <p className="mute">To read them, your pictures and voicemails are sent through Vercel to OpenAI and Google. Anything visible in a picture is sent, including contact names. This app does not keep a copy.</p>
-            <button type="button" className="btn" disabled={busy || !shots.length} onClick={read}>{busy ? "Reading…" : "Send and find calls"}</button>
+            {paid ? (
+              <button type="button" className="btn" disabled={busy || !shots.length} onClick={read}>{busy ? "Reading…" : "Send and find calls"}</button>
+            ) : (
+              <Locked feature="Screenshot reading">Send and find calls</Locked>
+            )}
             {busy && <Working label={status || "Starting…"} done={done} total={shots.length + audio.length} />}
           </div>
         </div>

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
 import FilePreview from "@/components/FilePreview";
 import UploadHelp from "@/components/UploadHelp";
+import Icon from "@/components/Icon";
+import { usePaid } from "@/components/Paid";
 import Link from "next/link";
 import { Chips, Page } from "@/components/ui";
 import { notesFor } from "@/lib/autofill";
@@ -26,6 +28,7 @@ function FilePick({ label, hint, accept, name, onPick }: { label: string; hint: 
 
 export default function Add() {
   const router = useRouter();
+  const paid = usePaid();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const when = useRef<HTMLInputElement>(null);
@@ -99,7 +102,7 @@ export default function Add() {
           <UploadHelp kind="screenshot" />
           {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
-          <p className="mute">Catching up on a lot of calls? <Link href="/import">Add several at once (beta)</Link></p>
+          <p className="mute">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
         </div>
         <div className="card">
           <div className="field"><label htmlFor="shown">Number that called</label><input id="shown" name="shown" required inputMode="tel" autoComplete="off" maxLength={40} placeholder="(555) 555-0123" /></div>
