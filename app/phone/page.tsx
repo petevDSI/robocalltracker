@@ -39,7 +39,7 @@ export default function MyPhone() {
               <b>Attach your confirmation</b><div className="mute">Screenshot or PDF</div>
             </label>
           )}
-          <button className="link" onClick={async () => { if (!confirmErase) return setConfirmErase(true); await eraseEverything(); location.assign("/"); }}>
+          <button className="link" onClick={async () => { if (!confirmErase) return setConfirmErase(true); await eraseEverything(); location.assign("/calls"); }}>
             {confirmErase ? "Tap again to erase every call and file on this device" : "Erase everything on this device"}
           </button>
         </div>

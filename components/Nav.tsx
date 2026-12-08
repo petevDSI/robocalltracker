@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Icon, { type IconName } from "./Icon";
 
 const ITEMS: [string, IconName, string][] = [
-  ["/", "home", "Calls"],
+  ["/calls", "home", "Calls"],
   ["/report", "msg", "Report"],
   ["/add", "plus", "Add call"],
   ["/packet", "box", "Packet"],
@@ -13,12 +13,13 @@ const ITEMS: [string, IconName, string][] = [
 
 export default function Nav() {
   const path = usePathname();
+  if (path === "/") return null; // the front page has its own header
   return (
     <nav aria-label="Main">
       <div>
         <b className="brand">RoboCall Tracker</b>
         {ITEMS.map(([href, icon, label]) => (
-          <Link key={href} href={href} className={href === "/add" ? "add" : ""} aria-current={path === href || (href === "/" && path.startsWith("/call/")) ? "page" : undefined}>
+          <Link key={href} href={href} className={href === "/add" ? "add" : ""} aria-current={path === href || (href === "/calls" && path.startsWith("/call/")) ? "page" : undefined}>
             {href === "/add" ? <span><Icon name={icon} /></span> : <Icon name={icon} />}
             {label}
           </Link>

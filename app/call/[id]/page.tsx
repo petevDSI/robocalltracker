@@ -82,7 +82,7 @@ export default function CallDetail() {
             <CopyButton text={facts(call, data.phone)} label="Copy facts for this report" />
             <details className="more"><summary>Carrier report pages</summary>{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</details>
           </div>
-          <button className="link" onClick={async () => { if (!confirmDelete) return setConfirmDelete(true); await deleteCall(call); router.push("/"); }}>
+          <button className="link" onClick={async () => { if (!confirmDelete) return setConfirmDelete(true); await deleteCall(call); router.push("/calls"); }}>
             {confirmDelete ? "Tap again to delete this call and its files for good" : "Delete this call"}
           </button>
         </div>

@@ -22,7 +22,7 @@ export function Page({ title, sub, back, head, children }: { title: React.ReactN
     <>
       <header className="top">
         <div className="wrap">
-          {back && <Link className="back" href="/">‹ All calls</Link>}
+          {back && <Link className="back" href="/calls">‹ All calls</Link>}
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}
           {head}

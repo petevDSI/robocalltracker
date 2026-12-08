@@ -4,7 +4,7 @@ import FeedbackForm from "./FeedbackForm";
 export default function About() {
   return (
     <>
-      <header className="top"><div className="wrap"><Link className="back" href="/">‹ All calls</Link><h1>About, pricing and feedback</h1><p>An early test version.</p></div></header>
+      <header className="top"><div className="wrap"><Link className="back" href="/calls">‹ All calls</Link><h1>About, pricing and feedback</h1><p>An early test version.</p></div></header>
       <main className="wrap page">
         <div className="cols">
           <div>
