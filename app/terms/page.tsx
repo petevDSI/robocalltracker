@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Terms · RoboCall Tracker" };
 
 const SECTIONS: [string, string[]][] = [
   ["What this is", [
-    "RoboCall Tracker is run by RoboCall Tracker LLC (\"we\"). It helps you keep records of unwanted calls and prepare reports. By using it you agree to these terms. It is for adults in the United States.",
+    "RoboCall Tracker is run by RoboCall Tracker (\"we\"). It helps you keep records of unwanted calls and prepare reports. By using it you agree to these terms. It is for adults in the United States.",
     NOT_LEGAL,
     "This includes flags, summaries, copied text, the filled-in FCC form and the evidence packet. They are organized notes from what you entered, for you to check. Anything you send or file is your own statement. Flags and summaries are not a finding that any call broke the law. We do not promise that calls will stop or that you will receive money. Deadlines apply to legal claims, so talk to a lawyer in time.",
   ]],
