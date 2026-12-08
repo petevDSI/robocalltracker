@@ -1,0 +1,126 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { Chips, Page } from "@/components/ui";
+import { localNow, timeZone } from "@/lib/format";
+import { findSensitiveNumber } from "@/lib/rules";
+import { addFile, saveCall } from "@/lib/store";
+import type { Call } from "@/lib/types";
+
+function FilePick({ label, hint, accept, name }: { label: string; hint: string; accept: string; name: string }) {
+  const [chosen, setChosen] = useState("");
+  return (
+    <label className="drop">
+      <input type="file" name={name} accept={accept} multiple onChange={(e) => setChosen([...(e.target.files ?? [])].map((f) => f.name).join(", "))} />
+      <b>{chosen || label}</b>
+      <div className="mute">{chosen ? "Attached. Tap to choose different files." : hint}</div>
+    </label>
+  );
+}
+
+export default function Add() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const when = useRef<HTMLInputElement>(null);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const get = (k: string) => String(form.get(k) ?? "").trim();
+    const all = (k: string) => form.getAll(k).map(String);
+    const free = ["shown", "callback", "cnam", "duration", "company", "pitch", "web", "said"].map(get).join("\n");
+    if (findSensitiveNumber(free)) return setError("Something looks like a card or Social Security number. Remove it; record only the type under Harm.");
+    setBusy(true);
+    setError("");
+    try {
+      const fileIds: string[] = [];
+      for (const file of [...form.getAll("recording"), ...form.getAll("screenshot")]) {
+        if (file instanceof File && file.size) fileIds.push((await addFile(file)).id);
+      }
+      const askedStop = get("askedStop") === "Yes";
+      const said = get("said");
+      const call: Call = {
+        id: crypto.randomUUID(),
+        when: get("when"),
+        timeZone: timeZone(),
+        timeConfirmed: form.has("confirmed"),
+        shown: get("shown"),
+        callback: get("callback"),
+        cnam: get("cnam"),
+        duration: get("duration"),
+        outcome: get("outcome"),
+        voice: get("voice"),
+        askedStop,
+        stopMethod: askedStop ? get("stopMethod") : "",
+        signs: all("signs"),
+        company: get("company"),
+        nameSource: get("company") ? get("nameSource") : "",
+        pitch: get("pitch"),
+        web: get("web"),
+        askedFor: all("askedFor"),
+        money: get("money"),
+        disruption: all("disruption"),
+        notes: said ? [{ text: said, at: new Date().toISOString() }] : [],
+        fileIds,
+        createdAt: new Date().toISOString(),
+      };
+      await saveCall(call);
+      router.push(`/call/${call.id}`);
+    } catch {
+      setError("Could not save. Your phone may be out of space, or private browsing is on.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Page title="Add a call" sub="Takes about a minute. Only the number and time are required.">
+      <form onSubmit={submit} className="cols">
+        <div>
+          <FilePick name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
+          <FilePick name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
+        </div>
+        <div className="card">
+          <div className="field"><label htmlFor="shown">Number that called</label><input id="shown" name="shown" required inputMode="tel" autoComplete="off" maxLength={40} placeholder="(555) 555-0123" /></div>
+          <div className="field">
+            <label htmlFor="when">When did they call?</label>
+            <input ref={when} id="when" name="when" type="datetime-local" required />
+            <button type="button" className="link" onClick={() => { if (when.current) when.current.value = localNow(); }}>It was just now</button>
+          </div>
+          <label className="check"><input type="checkbox" name="confirmed" /> I checked this date and time against my phone&apos;s call log</label>
+          <fieldset><legend>What happened?</legend><Chips name="outcome" options={["Voicemail", "Answered", "Missed call", "Blocked"]} defaultValue="Voicemail" /></fieldset>
+          <fieldset><legend>Who was speaking?</legend><Chips name="voice" options={["Recorded message", "AI voice", "Live person", "Silence", "Not sure"]} defaultValue="Not sure" /></fieldset>
+          <fieldset><legend>Did you ask them to stop?</legend><Chips name="askedStop" options={["No", "Yes"]} defaultValue="No" /></fieldset>
+          <div className="field"><label htmlFor="callback">Number they asked you to call back</label><input id="callback" name="callback" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Leave blank if none" /></div>
+          <p className="mute">Add more if you have it. Time zone: {timeZone()}.</p>
+          <details className="more">
+            <summary>Call details</summary>
+            <div className="field"><label htmlFor="duration">How long was the call?</label><input id="duration" name="duration" maxLength={40} placeholder="Example: 45 sec" /></div>
+            <div className="field"><label htmlFor="cnam">Name shown on caller ID</label><input id="cnam" name="cnam" maxLength={80} /></div>
+            <div className="field"><label htmlFor="said">What did they say?</label><textarea id="said" name="said" rows={4} maxLength={4000} /></div>
+            <fieldset><legend>Signs of an automatic dialer</legend><Chips multiple name="signs" options={["Silence before connecting", "Click or blip", "Same script as before"]} /></fieldset>
+          </details>
+          <details className="more">
+            <summary>Who was behind it</summary>
+            <div className="field"><label htmlFor="company">Company or program name</label><input id="company" name="company" maxLength={120} /></div>
+            <div className="field"><label htmlFor="nameSource">How do you know the name?</label><select id="nameSource" name="nameSource"><option>Don&apos;t know</option><option>Stated on the call</option><option>Confirmed by calling back</option><option>Guess from a lookup site</option></select></div>
+            <div className="field"><label htmlFor="pitch">What were they selling?</label><input id="pitch" name="pitch" maxLength={200} /></div>
+            <div className="field"><label htmlFor="web">Website, email or reference code</label><input id="web" name="web" maxLength={200} /></div>
+          </details>
+          <details className="more">
+            <summary>If you asked them to stop</summary>
+            <fieldset><legend>How?</legend><Chips name="stopMethod" options={["Pressed a key", "Told a live agent", "Replied STOP", "Other"]} defaultValue="Other" /></fieldset>
+          </details>
+          <details className="more">
+            <summary>Harm</summary>
+            <fieldset><legend>Did they ask for any of these?</legend><Chips multiple name="askedFor" options={["Bank account", "Credit card", "Gift card", "Medicare", "Social Security"]} /><p className="mute">Tick the type only. Never type the numbers.</p></fieldset>
+            <fieldset><legend>Money lost or payment tried?</legend><Chips name="money" options={["No", "Payment tried", "Money lost"]} defaultValue="No" /></fieldset>
+            <fieldset><legend>Disruption</legend><Chips multiple name="disruption" options={["Missed medical call", "Missed work call", "Used battery or minutes", "Woke or disturbed me"]} /></fieldset>
+          </details>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save call"}</button>
+        </div>
+      </form>
+    </Page>
+  );
+}

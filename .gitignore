@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.env*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+# never commit real evidence to this repo
+*.m4a
+*.mp3
+*.wav
+*.zip
+.neon
+.neon
+!.env.example

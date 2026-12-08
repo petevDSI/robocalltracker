@@ -1,0 +1,62 @@
+import { dateOnly, full } from "./format";
+import { daysAfterStop, isOffHours, nameLabel, warnings } from "./rules";
+import type { Call, EvidenceFile, Filing, Phone } from "./types";
+
+const list = (a: string[]) => a.join(", ");
+type Part = string | false | null | undefined;
+
+export function summary(calls: Call[], files: EvidenceFile[], filings: Filing[], phone: Phone) {
+  const ordered = [...calls].sort((a, b) => a.when.localeCompare(b.when));
+  const names = (c: Call) => list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name));
+  const each = (f: (c: Call) => Part[]) =>
+    ordered
+      .map((c) => {
+        const parts = f(c).filter(Boolean);
+        return parts.length ? `- ${full(c.when)} (${c.timeZone}): ${parts.join("; ")}` : "";
+      })
+      .filter(Boolean)
+      .join("\n") || "- Nothing recorded";
+
+  return `1. CALL TRAIL
+Phone called: ${phone.number || "Not entered"}, ${phone.lineType}, carrier ${phone.carrier || "not entered"}
+${each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed"])}
+
+2. RECORDINGS AND CALL MECHANICS
+${each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said: "${c.notes[c.notes.length - 1].text}"`])}
+
+3. WHO MAY BE BEHIND IT
+${each((c) => [c.company && `${c.company} (${nameLabel(c)})`, c.pitch && `selling ${c.pitch}`, c.web && `website or code ${c.web}`])}
+
+4. CONSENT AND STOP REQUESTS
+On Do Not Call since: ${dateOnly(phone.dncDate)}. Permission given: ${phone.consent}.
+${each((c) => {
+    const n = daysAfterStop(c, calls);
+    return [c.askedStop && `asked them to stop${c.stopMethod ? ` (${c.stopMethod.toLowerCase()})` : ""}`, n !== null && `call came ${n} day(s) after a stop request`];
+  })}
+
+5. HARM AND FILINGS
+${each((c) => [c.askedFor.length > 0 && `asked for ${list(c.askedFor)}`, c.money !== "No" && c.money, list(c.disruption), isOffHours(c.when) && "outside 8 AM to 9 PM"])}
+${filings.map((f) => `- Filed: ${f.where}, ${f.ref}, ${dateOnly(f.date)}`).join("\n") || "- No filings recorded"}`;
+}
+
+export const facts = (c: Call, phone: Phone) =>
+  `Unwanted call report
+Number that called: ${c.shown}
+Number called: ${phone.number || "(add your number)"}
+Date and time: ${full(c.when)} (${c.timeZone})${c.callback ? `\nCallback number given: ${c.callback}` : ""}
+What happened: ${c.outcome}, ${c.voice.toLowerCase()}
+Please investigate and keep your records of this call.`;
+
+/** Quote every cell, and stop spreadsheet apps from running a cell as a formula. */
+export const csv = (rows: string[][]) =>
+  rows.map((r) => r.map((v) => `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+
+export function callRows(calls: Call[], files: EvidenceFile[], phone: Phone) {
+  const head = ["Date and time", "Time zone", "Time confirmed", "Number shown", "Callback", "Caller ID name", "Length", "What happened", "Speaker", "Asked to stop", "Stop method", "Dialer signs", "Company", "Name status", "Name source", "Pitch", "Website or code", "Asked for", "Money", "Disruption", "What was said (all versions)", "Files", "Flags"];
+  return [
+    head,
+    ...[...calls]
+      .sort((a, b) => a.when.localeCompare(b.when))
+      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" ")]),
+  ];
+}

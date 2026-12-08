@@ -1,0 +1,14 @@
+export const AGENCIES: [string, string][] = [
+  ["https://reportfraud.ftc.gov/", "Federal Trade Commission"],
+  ["https://consumercomplaints.fcc.gov/", "Federal Communications Commission"],
+  ["https://ncdoj.gov/report-robocalls/", "NC Attorney General"],
+];
+export const CARRIERS: [string, string][] = [
+  ["AT&T", "https://www.att.com/support/how-to/robocalling"],
+  ["Verizon", "https://www.verizon.com/about/responsibility/robocalls"],
+  ["T-Mobile", "https://www.t-mobile.com/support/plans-features/help-with-scams-spam-and-fraud"],
+  ["Bandwidth", "https://www.bandwidth.com/support/en/articles/12824017-how-do-i-report-unwanted-or-fraudulent-phone-calls-and-text-messages"],
+  ["Twilio", "https://www.twilio.com/en-us/help/abuse"],
+  ["Telnyx", "https://support.telnyx.com/en/articles/3610162-how-does-telnyx-detect-and-prevent-fraud"],
+  ["Sinch (Inteliquent, Onvoy)", "https://www.sinch.com/legal/report-scams-fraud/"],
+];

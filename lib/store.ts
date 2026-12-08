@@ -1,0 +1,81 @@
+"use client";
+// Everything about a user's calls stays in this browser (IndexedDB). Nothing here talks to a server.
+import { EMPTY_PHONE, type Call, type EvidenceFile, type Filing, type Phone } from "./types";
+
+type Stores = "calls" | "files" | "filings" | "settings";
+let opening: Promise<IDBDatabase> | undefined;
+
+function open() {
+  opening ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open("robocalltracker", 1);
+    req.onupgradeneeded = () => {
+      for (const name of ["calls", "files", "filings"]) req.result.createObjectStore(name, { keyPath: "id" });
+      req.result.createObjectStore("settings");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return opening;
+}
+
+async function run<T>(store: Stores, mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRequest): Promise<T> {
+  const database = await open();
+  return new Promise<T>((resolve, reject) => {
+    const tx = database.transaction(store, mode);
+    const req = op(tx.objectStore(store));
+    tx.oncomplete = () => resolve(req.result as T);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+export type Data = { calls: Call[]; files: EvidenceFile[]; filings: Filing[]; phone: Phone };
+
+export async function loadData(): Promise<Data> {
+  const [calls, files, filings, phone] = await Promise.all([
+    run<Call[]>("calls", "readonly", (s) => s.getAll()),
+    run<EvidenceFile[]>("files", "readonly", (s) => s.getAll()),
+    run<Filing[]>("filings", "readonly", (s) => s.getAll()),
+    run<Phone | undefined>("settings", "readonly", (s) => s.get("phone")),
+  ]);
+  calls.sort((a, b) => b.when.localeCompare(a.when));
+  return { calls, files, filings, phone: phone ?? EMPTY_PHONE };
+}
+
+export const saveCall = (call: Call) => run("calls", "readwrite", (s) => s.put(call));
+export const saveFiling = (filing: Filing) => run("filings", "readwrite", (s) => s.put(filing));
+export const savePhone = (phone: Phone) => run("settings", "readwrite", (s) => s.put(phone, "phone"));
+
+export async function deleteCall(call: Call) {
+  for (const id of call.fileIds) await run("files", "readwrite", (s) => s.delete(id));
+  await run("calls", "readwrite", (s) => s.delete(call.id));
+}
+
+export const sha256 = async (blob: Blob) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()))]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+/** Stores the original bytes plus their fingerprint. Files are added, never rewritten. */
+export async function addFile(file: File): Promise<EvidenceFile> {
+  const record: EvidenceFile = {
+    id: crypto.randomUUID(),
+    name: file.name,
+    type: file.type || guessType(file.name),
+    size: file.size,
+    sha256: await sha256(file),
+    lastModified: file.lastModified,
+    addedAt: new Date().toISOString(),
+    blob: file,
+  };
+  await run("files", "readwrite", (s) => s.add(record));
+  await navigator.storage?.persist?.().catch(() => false);
+  return record;
+}
+
+const guessType = (name: string) =>
+  /\.(m4a|mp3|wav|amr|aac|caf|ogg)$/i.test(name) ? "audio/unknown" : /\.(png|jpe?g|heic|webp)$/i.test(name) ? "image/unknown" : "application/octet-stream";
+
+export async function eraseEverything() {
+  for (const store of ["calls", "files", "filings", "settings"] as const) await run(store, "readwrite", (s) => s.clear());
+}
