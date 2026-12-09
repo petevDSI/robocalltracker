@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Art, Cta, JsonLd, Shell } from "@/components/Article";
-import { PUBLISHED, REGION, SITE, STATES, day, guide, nearby, path, questions, summary } from "@/lib/articles";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { PUBLISHED, SITE, STATES, day, guide, nearby, path, questions, summary } from "@/lib/articles";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => STATES.map((s) => ({ state: s.slug }));
@@ -28,7 +30,9 @@ export default async function StatePage({ params }: Props) {
   const s = guide((await params).state);
   if (!s) notFound();
   const faq = questions(s);
-  const picture = s.abbr === "NC" ? "north-carolina.webp" : `region-${REGION[s.abbr]}.webp`;
+  // A state shows a picture once public/art/articles/<state>.webp exists.
+  const picture = `${s.slug}.webp`;
+  const hasPicture = existsSync(join(process.cwd(), "public/art/articles", picture));
   const org = { "@type": "Organization", name: "RoboCall Tracker", url: SITE };
   return (
     <Shell
@@ -40,7 +44,7 @@ export default async function StatePage({ params }: Props) {
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Article", headline: s.title, description: summary(s),
         datePublished: PUBLISHED, dateModified: s.checked, author: org, publisher: org, mainEntityOfPage: SITE + path(s),
-        about: { "@type": "State", name: s.name }, image: `${SITE}/art/articles/${picture}`, citation: s.sources.map((x) => x.url),
+        about: { "@type": "State", name: s.name }, ...(hasPicture ? { image: `${SITE}/art/articles/${picture}` } : {}), citation: s.sources.map((x) => x.url),
       }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       <Art file={picture} alt={`Keeping a record of an unwanted call in ${s.name}`} />
