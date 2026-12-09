@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Page } from "@/components/ui";
 import { NOT_LEGAL } from "@/lib/notice";
 
-export const metadata: Metadata = { title: "Terms · RoboCall Tracker" };
+export const metadata: Metadata = { title: "Terms of Service · RoboCall Tracker" };
 
 const SECTIONS: [string, string[]][] = [
   ["What this is", [
@@ -41,7 +41,7 @@ const SECTIONS: [string, string[]][] = [
 
 export default function Terms() {
   return (
-    <Page title="Terms" sub="Dated December 8, 2026.">
+    <Page title="Terms of Service" sub="Dated December 8, 2026.">
       {SECTIONS.map(([title, paragraphs]) => (
         <div className="card" key={title}>
           <h3>{title}</h3>
