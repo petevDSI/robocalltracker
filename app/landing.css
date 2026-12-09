@@ -39,7 +39,7 @@
 .lp-three{grid-template-columns:repeat(3,1fr)}.lp-price{grid-template-columns:1fr 1fr;max-width:760px}
 }
 .lp .lp-dark h2{margin-bottom:28px}
-.lp-steps p,.lp-three p,.lp-price p{max-width:65ch}
+.lp-steps p,.lp-three p,.lp-price p{max-width:34em}
 .lp section.lp-welcome .logo{margin-bottom:28px}
 .lp-foot .logo{font-size:16px}.lp-foot .logo svg{width:28px;height:28px}
 @media (prefers-color-scheme:dark){.lp-foot .logo{color:#fff}.lp-foot .logo em{color:#0ABFDC}}
