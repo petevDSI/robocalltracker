@@ -1,0 +1,4 @@
+.rpt-hero .calls-actions .rpt-pill{border:0;font-family:inherit}
+.rpt-hero .calls-actions .locked{color:#070f2b;background:#fff;display:inline-flex;gap:8px;align-items:center;width:auto}
+.rpt-pill:disabled{opacity:.5;cursor:default}
+.rpt main.rpt-col>.note,.rpt main.rpt-col>.calls-todo:first-child{margin-top:20px}

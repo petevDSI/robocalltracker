@@ -35,6 +35,7 @@ export default function Calls() {
             <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
             <AccountButton />
           </div>
+          <span className="hero-ic"><Icon name="home" /></span>
           <h1 className="calls-count">{data ? `${calls.length} ${calls.length === 1 ? "call" : "calls"}` : "Your calls"}</h1>
           <p className="rpt-when">{withRecording ? `${withRecording} with a recording. ` : ""}Saved in this browser.</p>
           {data && (

@@ -104,6 +104,7 @@ export default function Add() {
             <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
             <AccountButton />
           </div>
+          <span className="hero-ic"><Icon name="plus" /></span>
           <h1 className="calls-count">Add a call</h1>
           <p className="rpt-when">Takes about a minute. Only the number and time are required.</p>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Page, useData } from "@/components/ui";
+import Shell from "@/components/Shell";
+import { useData } from "@/components/ui";
 import { STATES } from "@/lib/stats";
 import { addFile, eraseEverything, loadShareStats, savePhone, saveShareStats } from "@/lib/store";
 import type { Phone } from "@/lib/types";
@@ -11,7 +12,7 @@ export default function MyPhone() {
   const [confirmErase, setConfirmErase] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
-  if (!data) return <Page title="My phone" sub={error || "Loading…"} />;
+  if (!data) return <Shell icon="phone" title="My phone" sub={error || "Loading…"} />;
   const phone = data.phone;
   const proof = data.files.find((f) => f.id === phone.dncProofId);
 
@@ -22,8 +23,8 @@ export default function MyPhone() {
   }
 
   return (
-    <Page title="My phone" sub="The details that go on every complaint.">
-      <div className="cols">
+    <Shell icon="phone" title="My phone" sub="The details that go on every complaint.">
+      <div>
         <div className="card">
           <div className="field"><label htmlFor="number">Your phone number</label><input id="number" inputMode="tel" defaultValue={phone.number} maxLength={40} onBlur={(e) => update({ number: e.target.value.trim() })} /></div>
           <div className="field"><label htmlFor="type">Line type</label><select id="type" value={phone.lineType} onChange={(e) => update({ lineType: e.target.value })}>{["Wireless", "Residential landline", "VoIP (internet phone)"].map((o) => <option key={o}>{o}</option>)}</select></div>
@@ -56,6 +57,6 @@ export default function MyPhone() {
           </button>
         </div>
       </div>
-    </Page>
+    </Shell>
   );
 }

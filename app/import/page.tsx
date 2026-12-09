@@ -6,7 +6,8 @@ import Working from "@/components/Working";
 import { Locked, usePaid } from "@/components/Paid";
 import UploadHelp from "@/components/UploadHelp";
 import Link from "next/link";
-import { Page, useData } from "@/components/ui";
+import Shell from "@/components/Shell";
+import { useData } from "@/components/ui";
 import { notesFor, type Suggestions } from "@/lib/autofill";
 import { dateOnly, timeZone } from "@/lib/format";
 import { findCalls, suggestMatches, type Found, type Row } from "@/lib/match";
@@ -164,7 +165,7 @@ export default function Import() {
   }
 
   return (
-    <Page back title="Add several at once" sub="Beta. Add your screenshots and voicemails, then check what was found.">
+    <Shell back icon="plus" title="Add several at once" sub="Beta. Add your screenshots and voicemails, then check what was found.">
       {!calls && (
         <div className="drops">
           <p className="mute">Only one call? <Link href="/add">Add it on its own</Link>. That is the usual way.</p>
@@ -230,6 +231,6 @@ export default function Import() {
         </>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-    </Page>
+    </Shell>
   );
 }

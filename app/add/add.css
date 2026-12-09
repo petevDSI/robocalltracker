@@ -10,3 +10,6 @@
 .add fieldset{margin:22px 0 0}
 .add .chips span{border-radius:99px}
 .add .rpt-more form,.add .rpt-more .field{padding-top:0}
+.add .cols{display:block}.add .drops{padding-top:0}
+.add .check{margin-top:18px}
+.add a.btn{display:block}

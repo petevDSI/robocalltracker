@@ -1,4 +1,5 @@
 "use client";
+import Icon, { type IconName } from "@/components/Icon";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -29,7 +30,7 @@ function Evidence({ file }: { file: EvidenceFile }) {
   );
 }
 
-function Hero({ children }: { children: React.ReactNode }) {
+function Hero({ icon = "phone", children }: { icon?: IconName; children: React.ReactNode }) {
   return (
     <header className="rpt-hero call-hero">
       <div className="rpt-col">
@@ -38,6 +39,7 @@ function Hero({ children }: { children: React.ReactNode }) {
           <AccountButton />
         </div>
         <Link className="call-back" href="/calls">‹ All calls</Link>
+        <span className="hero-ic"><Icon name={icon} /></span>
         {children}
       </div>
     </header>
@@ -89,7 +91,7 @@ export default function CallDetail() {
 
   return (
     <div className="rpt">
-      <Hero>
+      <Hero icon={call.outcome === "Voicemail" ? "mic" : "phone"}>
         <h1 className="call-number">{call.shown}</h1>
         <p className="rpt-when">{full(call.when)}</p>
         <p className="call-actions"><Link className="rpt-pill" href={`/report?call=${call.id}`}>Report this call</Link></p>

@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AccountButton from "@/components/AccountButton";
@@ -81,6 +82,7 @@ export default function Report() {
             <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
             <AccountButton />
           </div>
+          <span className="hero-ic"><Icon name="msg" /></span>
           <h1>Report a call</h1>
           {call ? (
             <>
