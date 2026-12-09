@@ -1,0 +1,12 @@
+.add{padding-bottom:24px}
+.add h2 span{font:500 14px Figtree,system-ui,sans-serif;color:var(--mute);margin-left:4px}
+.add section:first-of-type{padding-top:32px}
+.add .drop{background:var(--bg);border:1.5px dashed var(--line);border-radius:18px;margin-top:12px}
+.add .drop b{font-size:17px}
+.add .card{box-shadow:none;border:1px solid var(--line)}
+.add .field{margin-top:18px}.add .field label,.add legend{font-size:14px;color:var(--mute);font-weight:500}
+.add .field input,.add .field textarea,.add .field select{font-size:19px;font-weight:500;border-radius:14px;padding:14px;background:var(--bg);border-color:transparent}
+.add .btn{min-height:56px;border-radius:99px;font-size:17px;margin-top:12px}
+.add fieldset{margin:22px 0 0}
+.add .chips span{border-radius:99px}
+.add .rpt-more form,.add .rpt-more .field{padding-top:0}

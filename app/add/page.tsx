@@ -7,7 +7,12 @@ import UploadHelp from "@/components/UploadHelp";
 import Icon from "@/components/Icon";
 import { usePaid } from "@/components/Paid";
 import Link from "next/link";
-import { Chips, Page } from "@/components/ui";
+import { Chips } from "@/components/ui";
+import AccountButton from "@/components/AccountButton";
+import Logo from "@/components/Logo";
+import "../report/report.css";
+import "../calls/calls.css";
+import "./add.css";
 import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
@@ -92,9 +97,20 @@ export default function Add() {
   }
 
   return (
-    <Page title="Add a call" sub="Takes about a minute. Only the number and time are required.">
-      <form ref={formRef} onSubmit={submit} className="cols">
-        <div className="drops">
+    <div className="rpt">
+      <header className="rpt-hero call-hero">
+        <div className="rpt-col">
+          <div className="top-row">
+            <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
+            <AccountButton />
+          </div>
+          <h1 className="calls-count">Add a call</h1>
+          <p className="rpt-when">Takes about a minute. Only the number and time are required.</p>
+        </div>
+      </header>
+      <form ref={formRef} onSubmit={submit} className="rpt-col add">
+        <section className="add-files">
+          <h2>Attach files <span>optional</span></h2>
           <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
           <UploadHelp kind="voicemail" />
           {recordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
@@ -102,9 +118,10 @@ export default function Add() {
           <UploadHelp kind="screenshot" />
           {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
-          <p className="mute">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
-        </div>
-        <div className="card">
+          <p className="rpt-fine">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
+        </section>
+        <section>
+          <h2>The call</h2>
           <div className="field"><label htmlFor="shown">Number that called</label><input id="shown" name="shown" required inputMode="tel" autoComplete="off" maxLength={40} placeholder="(555) 555-0123" /></div>
           <div className="field">
             <label htmlFor="when">When did they call?</label>
@@ -116,40 +133,45 @@ export default function Add() {
           <fieldset><legend>Who was speaking?</legend><Chips name="voice" options={VOICES} defaultValue="Not sure" /></fieldset>
           <fieldset><legend>Did you ask them to stop?</legend><Chips name="askedStop" options={["No", "Yes"]} defaultValue="No" /></fieldset>
           <div className="field"><label htmlFor="callback">Number they asked you to call back</label><input id="callback" name="callback" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Leave blank if none" /></div>
-          <p className="mute">Add more if you have it. Time zone: {timeZone()}.</p>
-          <details className="more">
+          <p className="rpt-fine">Time zone: {timeZone()}.</p>
+        </section>
+        <section>
+          <h2>More detail <span>optional</span></h2>
+          <details className="rpt-more">
             <summary>Call details</summary>
             <div className="field"><label htmlFor="duration">How long was the call?</label><input id="duration" name="duration" maxLength={40} placeholder="Example: 45 sec" /></div>
             <div className="field"><label htmlFor="cnam">Name shown on caller ID</label><input id="cnam" name="cnam" maxLength={80} /></div>
             <div className="field"><label htmlFor="said">What did they say?</label><textarea id="said" name="said" rows={4} maxLength={4000} /></div>
             <fieldset><legend>Signs of an automatic dialer</legend><Chips multiple name="signs" options={["Silence before connecting", "Click or blip", "Same script as before"]} /></fieldset>
           </details>
-          <details className="more">
+          <details className="rpt-more">
             <summary>Who was behind it</summary>
             <div className="field"><label htmlFor="company">Company or program name</label><input id="company" name="company" maxLength={120} /></div>
             <div className="field"><label htmlFor="nameSource">How do you know the name?</label><select id="nameSource" name="nameSource"><option>Don&apos;t know</option><option>Stated on the call</option><option>Confirmed by calling back</option><option>Guess from a lookup site</option></select></div>
             <div className="field"><label htmlFor="pitch">What were they selling?</label><input id="pitch" name="pitch" maxLength={200} /></div>
             <div className="field"><label htmlFor="web">Website, email or reference code</label><input id="web" name="web" maxLength={200} /></div>
           </details>
-          <details className="more">
+          <details className="rpt-more">
             <summary>If you asked them to stop</summary>
             <fieldset><legend>How?</legend><Chips name="stopMethod" options={["Pressed a key", "Told a live agent", "Replied STOP", "Other"]} defaultValue="Other" /></fieldset>
           </details>
-          <details className="more">
+          <details className="rpt-more">
             <summary>Harm</summary>
             <fieldset><legend>Did they ask for any of these?</legend><Chips multiple name="askedFor" options={["Bank account", "Credit card", "Gift card", "Medicare", "Social Security"]} /><p className="mute">Tick the type only. Never type the numbers.</p></fieldset>
             <fieldset><legend>Money lost or payment tried?</legend><Chips name="money" options={["No", "Payment tried", "Money lost"]} defaultValue="No" /></fieldset>
             <fieldset><legend>Disruption</legend><Chips multiple name="disruption" options={["Missed medical call", "Missed work call", "Used battery or minutes", "Woke or disturbed me"]} /></fieldset>
           </details>
+        </section>
+        <section>
           <label className="check">
             <input type="checkbox" checked={share ?? false} disabled={share === null} onChange={(e) => { setShare(e.target.checked); void saveShareStats(e.target.checked); }} />
             Add this call to our statistics
           </label>
-          <p className="mute">Sends us the caller&apos;s numbers, the date and hour, the type of voice and your state if you set it. Not your name or number, recordings or notes. Once sent, it can&apos;t be removed.</p>
+          <p className="rpt-fine">Sends us the caller&apos;s numbers, the date and hour, the type of voice and your state if you set it. Not your name or number, recordings or notes. Once sent, it can&apos;t be removed.</p>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" disabled={busy || reading}>{reading ? "Reading your files…" : busy ? "Saving…" : "Save call"}</button>
-        </div>
+        </section>
       </form>
-    </Page>
+    </div>
   );
 }
