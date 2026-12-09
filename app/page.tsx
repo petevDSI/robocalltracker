@@ -8,7 +8,7 @@ import "./landing.css";
 const Start = () => (
   <>
     <Link className="go-btn" href="/calls">Start tracking free</Link>
-    <span className="trust">No account. No card. Recordings are saved on your device.</span>
+    <span className="trust">Free logging needs no account or card. Recordings are saved on your device.</span>
   </>
 );
 

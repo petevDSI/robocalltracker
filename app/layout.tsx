@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { NOT_LEGAL } from "@/lib/notice";
 import Nav from "@/components/Nav";
-import { TEST_COPY } from "@/lib/paid";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <footer className="wrap">
           RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment.{" "}
-          <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link>{TEST_COPY && <> · <Link href="/terms">Terms</Link></>}
+          <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
         </footer>
         <Nav />
       </body>
