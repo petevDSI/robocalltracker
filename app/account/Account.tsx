@@ -3,8 +3,14 @@ import { createAuthClient } from "@neon/auth/next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { forgetPlan, usePlan, type Status } from "@/components/Paid";
+import Logo from "@/components/Logo";
+import ShortLegal from "@/components/ShortLegal";
+import { Page } from "@/components/ui";
+import { PAID_FEATURES } from "@/lib/paid";
 
 const authClient = createAuthClient();
+const CODE_LENGTH = 6; // Neon Auth email codes
+const SUB = "Logging calls works without one. Paid features need you signed in.";
 
 /** The client may throw or return { error }; treat both as failure. */
 async function call<T extends { error?: unknown }>(request: Promise<T>): Promise<T> {
@@ -56,6 +62,7 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [resent, setResent] = useState(false);
 
   const refresh = () =>
     call(authClient.getSession()).then(
@@ -75,12 +82,14 @@ export default function Account() {
     setBusy(false);
   }
 
-  const reset = () => { setSent(false); setCode(""); setConfirmDelete(false); };
+  const reset = () => { setSent(false); setCode(""); setConfirmDelete(false); setResent(false); };
+  const sendCode = () => call(authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }));
 
-  if (user === undefined) return <p className="mute">Loading…</p>;
+  if (user === undefined) return <Page title="Your account" sub={SUB}><p className="mute">Loading…</p></Page>;
 
   if (user)
     return (
+      <Page title="Your account" sub={SUB}>
       <div className="card">
         <p>Signed in as <b>{user}</b></p>
         <p className="mute">Signing in does not upload your calls. They stay in this browser.</p>
@@ -102,36 +111,77 @@ export default function Account() {
           {confirmDelete ? "Tap again to delete your account for good" : "Delete my account"}
         </button>
       </div>
+      </Page>
     );
 
   return (
-    <form className="card" onSubmit={(e) => {
-      e.preventDefault();
-      void run(async () => {
-        if (!sent) {
-          await call(authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }));
-          setSent(true);
-        } else {
-          await call(authClient.signIn.emailOtp({ email, otp: code.trim() }));
-          forgetPlan();
-          location.reload();
-        }
-      }, sent ? "That code didn't work. Check it, or ask for a new one." : "Could not send the code. Wait a minute and try again.");
-    }}>
-      <div className="field">
-        <label htmlFor="email">Your email</label>
-        <input id="email" type="email" required autoComplete="email" maxLength={200} value={email} readOnly={sent} onChange={(e) => setEmail(e.target.value)} />
-      </div>
-      {sent && (
-        <div className="field">
-          <label htmlFor="code">Code from the email</label>
-          <input id="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />
+    <main className="signin">
+      <div className="signin-art">
+        <p>Log the call.<br />Keep the proof.</p>
+        <div className="brackets">
+          <img src="/art/call-caught.webp" width={862} height={860} alt="An unknown call saved with its voicemail, date and screenshot into one folder" />
         </div>
-      )}
-      <p className="mute">No password. We email you a code. See the <Link href="/privacy">privacy policy</Link>.</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" disabled={busy}>{busy ? "One moment…" : sent ? "Sign in" : "Email me a code"}</button>
-      {sent && <button type="button" className="link" onClick={() => { reset(); setError(""); }}>Use a different email or send again</button>}
-    </form>
+      </div>
+      <div className="signin-side">
+        <div className="signin-col">
+          <Link className="signin-logo" href="/" aria-label="RoboCall Tracker front page"><Logo /></Link>
+          <h1>{sent ? "Check your email" : "Sign in or create your account"}</h1>
+          <p className="mute">{sent ? <>We sent a {CODE_LENGTH}-digit code to <b>{email}</b></> : "No password to remember. We email you a code."}</p>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            setResent(false);
+            void run(async () => {
+              if (!sent) {
+                await sendCode();
+                setSent(true);
+              } else {
+                await call(authClient.signIn.emailOtp({ email, otp: code }));
+                forgetPlan();
+                location.reload();
+              }
+            }, sent ? "That code didn't work. Check it, or send a new one." : "Could not send the code. Wait a minute and try again.");
+          }}>
+            {!sent ? (
+              <div className="field" key="email">
+                <label htmlFor="email">Email</label>
+                <input id="email" type="email" required autoComplete="email" maxLength={200} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+            ) : (
+              <div className="field" key="code">
+                <label htmlFor="code">Code from the email</label>
+                <div className="otp">
+                  {Array.from({ length: CODE_LENGTH }, (_, i) => (
+                    <span key={i} aria-hidden="true" className={i === Math.min(code.length, CODE_LENGTH - 1) ? "next" : ""}>{code[i]}</span>
+                  ))}
+                  <input id="code" required autoFocus inputMode="numeric" autoComplete="one-time-code" pattern={`[0-9]{${CODE_LENGTH}}`} title={`The ${CODE_LENGTH} digits from the email`} value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, CODE_LENGTH))} />
+                </div>
+              </div>
+            )}
+            {error && <p className="error" role="alert">{error}</p>}
+            <button className="btn" disabled={busy}>{busy ? "One moment…" : sent ? "Sign in" : "Email me a code"}</button>
+          </form>
+
+          {!sent ? (
+            <>
+              <p className="center"><Link className="link" href="/calls">Not now, keep logging calls free</Link></p>
+              <div className="signin-why">
+                <h2>The paid plan uses your account for</h2>
+                <ul>{PAID_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="tip">Not there? Look in spam. It comes from <b>auth@mail.myneon.app</b>.</p>
+              <div className="row">
+                <button type="button" className="link" disabled={busy} onClick={() => { setResent(false); setCode(""); void run(async () => { await sendCode(); setResent(true); }, "Could not send the code. Wait a minute and try again."); }}>Send a new code</button>
+                <button type="button" className="link" onClick={() => { reset(); setError(""); }}>Change email</button>
+              </div>
+              {resent && <p className="ok" role="status">New code sent.</p>}
+            </>
+          )}
+          <ShortLegal />
+        </div>
+      </div>
+    </main>
   );
 }

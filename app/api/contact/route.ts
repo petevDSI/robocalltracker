@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         from: "RoboCall Tracker <contact@robocalltracker.com>",
         to: [to],
         reply_to: contact.email,
-        subject: `${TEST_COPY ? "[Test copy] " : ""}Contact form: ${contact.name}`,
+        subject: `${TEST_COPY ? "[Test copy] " : ""}Contact form${contact.topic ? ` (${contact.topic})` : ""}: ${contact.name}`,
         text: `From: ${contact.name} <${contact.email}>\n\n${contact.message}\n`,
       }),
       signal: AbortSignal.timeout(10_000),
