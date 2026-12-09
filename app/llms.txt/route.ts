@@ -13,6 +13,8 @@ export function GET() {
 - [Start logging calls](${SITE}/calls): free, no account or card.
 - [Paid plan](${SITE}/subscribe): transcripts, screenshot reading, carrier lookups, filled-in FCC form and evidence packet. ${PRICE}
 
+- [FAQ](${SITE}/faq): price, privacy, where records are kept, the evidence packet and reporting.
+
 ## How-to guides
 
 - [All guides](${SITE}/resources)
