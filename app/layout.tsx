@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://robocalltracker.com"),
   title: "RoboCall Tracker",
   description: "Log unwanted calls, keep the original recordings, and build one packet for a complaint or an attorney.",
 };

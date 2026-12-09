@@ -53,6 +53,7 @@ export default function Front() {
             <a className="hide" href="#how">How it works</a>
             <a className="hide" href="#pricing">Pricing</a>
             <a className="hide" href="#questions">Questions</a>
+            <Link className="hide" href="/articles">Articles</Link>
             <Link className="open" href="/calls">Start tracking free</Link>
             <AccountButton />
           </div>
@@ -136,6 +137,14 @@ export default function Front() {
         </div>
       </section>
 
+      <section style={{ paddingTop: 0 }}>
+        <div className="in">
+          <h2>What does your state say?</h2>
+          <p className="lead">Penalties, records to keep and where to report, for all 50 states.</p>
+          <Link className="go-btn" href="/articles/robocall-laws">Robocall laws by state</Link>
+        </div>
+      </section>
+
       <section className="lp-welcome">
         <div className="in">
           <Logo onDark stacked />
@@ -147,7 +156,7 @@ export default function Front() {
 
       <footer className="in lp-foot">
         <Logo />
-        <p>RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment. <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link>{LOCKS && <> · <Link href="/terms">Terms of Service</Link></>}</p>
+        <p>RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment. <Link href="/articles">Articles</Link> · <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link>{LOCKS && <> · <Link href="/terms">Terms of Service</Link></>}</p>
       </footer>
     </div>
   );

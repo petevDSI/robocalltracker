@@ -14,7 +14,7 @@ const ITEMS: [string, IconName, string][] = [
 
 export default function Nav() {
   const path = usePathname();
-  if (path === "/") return null; // the front page has its own header
+  if (path === "/" || path.startsWith("/articles")) return null; // these pages have their own header
   return (
     <nav aria-label="Main">
       <div>
