@@ -54,7 +54,7 @@ const STEPS = [
 const FAQ = [
   ["Will this stop the calls?", "No app can promise that. Reports give agencies and phone companies the details they use to trace and block callers, and your record shows what happened if a caller keeps going."],
   ["Will I get money?", "We can't promise any payment. Federal and state laws let people take action over some illegal calls, but not every call qualifies and collecting is not guaranteed. A lawyer can tell you what applies to you."],
-  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download your " + (LOCKS ? "call list (free) or packet (paid plan)" : "packet") + " often and keep your original voicemails."],
+  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download a backup (free) from My phone often and keep your original voicemails."],
 ];
 
 export default function Front() {
@@ -137,7 +137,7 @@ export default function Front() {
           <h2>Free to start</h2>
           <p className="lead">{LOCKS ? "Logging calls is free and needs no card. Pay only if you want the extra tools." : "Everything in this test version is free, and no card is asked for."}</p>
           <div className="lp-price">
-            <div><h3>{LOCKS ? "Free" : "Today"}</h3><b>$0</b><p>{LOCKS ? "Log calls, attach and play files, fill in the FCC and FTC forms yourself, copy summaries and download your call list." : "Log calls, attach files, copy summaries and download your packet."}</p></div>
+            <div><h3>{LOCKS ? "Free" : "Today"}</h3><b>$0</b><p>{LOCKS ? "Log calls, attach and play files, fill in the FCC and FTC forms yourself, copy summaries, download your call list and back up your records." : "Log calls, attach files, copy summaries and download your packet."}</p></div>
             {LOCKS
               ? <div><h3>Paid plan</h3><b>$2.99/mo</b><p>{PRICE}</p><ul>{PAID_FEATURES.map((x) => <li key={x}>{x}</li>)}</ul><Link className="btn" href="/subscribe">Get the paid plan</Link></div>
               : <div><h3>Paid plan, planned</h3><b>$2.99/mo</b><p>Or $29.99 a year, renewing automatically until cancelled. Meant for transcripts, carrier lookups and more. Not for sale yet.</p></div>}

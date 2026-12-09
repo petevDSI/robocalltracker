@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import { useData } from "@/components/ui";
 import { STATES } from "@/lib/stats";
-import { addFile, eraseEverything, loadShareStats, savePhone, saveShareStats } from "@/lib/store";
+import { backupName, buildBackup, describeRestore, planRestore, readBackup } from "@/lib/backup";
+import { full } from "@/lib/format";
+import { addFile, applyRestore, eraseEverything, loadLastBackup, loadShareStats, savePhone, saveLastBackup, saveShareStats } from "@/lib/store";
 import type { Phone } from "@/lib/types";
 
 export default function MyPhone() {
@@ -11,7 +13,10 @@ export default function MyPhone() {
   const [message, setMessage] = useState("");
   const [confirmErase, setConfirmErase] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
-  useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
+  const [last, setLast] = useState<string | null>(null);
+  const [backupMsg, setBackupMsg] = useState("");
+  const [working, setWorking] = useState(false);
+  useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); loadLastBackup().then(setLast, () => setLast("")); }, []);
   if (!data) return <Shell icon="phone" title="My phone" sub={error || "Loading…"} />;
   const phone = data.phone;
   const proof = data.files.find((f) => f.id === phone.dncProofId);
@@ -21,6 +26,41 @@ export default function MyPhone() {
     setMessage("Saved.");
     await reload();
   }
+
+  async function backUp() {
+    setWorking(true);
+    setBackupMsg("");
+    try {
+      const now = new Date();
+      const blob = await buildBackup(data!, now);
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement("a"), { href: url, download: backupName(now) }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await saveLastBackup(now.toISOString());
+      setLast(now.toISOString());
+      setBackupMsg("Backup downloaded. Keep a copy somewhere other than this phone or computer.");
+    } catch {
+      setBackupMsg("Could not make the backup. The device may be low on memory. Try again with fewer files, or close other apps.");
+    }
+    setWorking(false);
+  }
+
+  async function restore(file: File) {
+    setWorking(true);
+    setBackupMsg("");
+    try {
+      const parsed = await readBackup(file);
+      const plan = planRestore(parsed, data!);
+      await applyRestore(plan);
+      await reload();
+      setBackupMsg(describeRestore(plan, parsed));
+    } catch (e) {
+      setBackupMsg(e instanceof Error && e.message ? e.message : "Could not restore that file. Nothing was changed.");
+    }
+    setWorking(false);
+  }
+
+  const since = last === null ? 0 : data.calls.filter((c) => !last || c.createdAt > last).length;
 
   return (
     <Shell icon="phone" title="My phone" sub="The details that go on every complaint.">
@@ -44,6 +84,18 @@ export default function MyPhone() {
               <b>Attach your confirmation</b><div className="mute">Screenshot or PDF</div>
             </label>
           )}
+          <h2 id="backup">Back up your records</h2>
+          <div className="card">
+            <p className="mute">Your calls and files live only in this browser. Clearing browser data or losing the device erases them. A backup is one file with your calls, filings and original recordings and screenshots.</p>
+            <p><b>{last === null ? "Checking…" : last ? `Last backup downloaded ${full(last)}.` : "No backup yet."}</b>{last !== null && since > 0 && <span className="mute"> {since} {since === 1 ? "call" : "calls"} saved since.</span>}</p>
+            <button type="button" className="btn" disabled={working || !data.calls.length} onClick={backUp}>{working ? "Working…" : "Download a backup"}</button>
+            <label className="drop">
+              <input type="file" accept=".zip,application/zip" disabled={working} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) await restore(f); }} />
+              <b>Restore from a backup</b><div className="mute">Adds what is missing from this device. Nothing already here is changed.</div>
+            </label>
+            <p className="mute">A backup can include recordings and phone numbers. Keep it private. Check that it works by restoring it once on a different browser.</p>
+            {backupMsg && <p className="ok" role="status">{backupMsg}</p>}
+          </div>
           <h2>Call statistics</h2>
           <div className="card">
             <label className="check">

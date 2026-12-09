@@ -84,7 +84,7 @@ export default function Packet() {
         <section>
           <h2>Free</h2>
           <ul className="rpt-rows"><li><div><b>Call list</b><span>A spreadsheet of your calls.</span></div><button type="button" className="rpt-pill" onClick={downloadList} disabled={none}>Download</button></li></ul>
-          <p className="rpt-fine">Your records and files are saved in this browser. Clearing browser data erases them, so download often.{!LOCKS && " Free while we test."}</p>
+          <p className="rpt-fine">Your records and files are saved in this browser. Clearing browser data erases them. Download a backup from My phone often.{!LOCKS && " Free while we test."}</p>
         </section>
       </main>
     </div>

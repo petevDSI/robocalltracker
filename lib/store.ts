@@ -1,5 +1,6 @@
 "use client";
 // A user's calls and files are kept in this browser (IndexedDB). The one thing sent out is sendStat, below.
+import type { Plan } from "./backup";
 import type { Lookup } from "./carrier";
 import type { Stat } from "./stats";
 import type { Manager, Managers } from "./tollfree";
@@ -99,6 +100,23 @@ export async function addFile(file: File): Promise<EvidenceFile> {
 
 const guessType = (name: string) =>
   /\.(m4a|mp3|wav|amr|aac|caf|ogg)$/i.test(name) ? "audio/unknown" : /\.(png|jpe?g|heic|webp)$/i.test(name) ? "image/unknown" : "application/octet-stream";
+
+/** When the person last downloaded a backup on this device (ISO time), or "" if never. */
+export const loadLastBackup = async () => (await run<string | undefined>("settings", "readonly", (s) => s.get("lastBackup"))) ?? "";
+export const saveLastBackup = (iso: string) => run("settings", "readwrite", (s) => s.put(iso, "lastBackup"));
+
+/** Adds what a backup holds that this device lacks. Nothing already here is changed. */
+export async function applyRestore(plan: Plan) {
+  for (const f of plan.files) await run("files", "readwrite", (s) => s.add(f));
+  for (const c of plan.calls) await run("calls", "readwrite", (s) => s.add(c));
+  for (const f of plan.filings) await run("filings", "readwrite", (s) => s.add(f));
+  if (plan.phone) await savePhone(plan.phone);
+  const lookups = (await run<Record<string, Lookup> | undefined>("settings", "readonly", (s) => s.get("lookups"))) ?? {};
+  await run("settings", "readwrite", (s) => s.put({ ...plan.lookups, ...lookups }, "lookups"));
+  const managers = (await run<Managers | undefined>("settings", "readonly", (s) => s.get("managers"))) ?? {};
+  await run("settings", "readwrite", (s) => s.put({ ...plan.managers, ...managers }, "managers"));
+  await navigator.storage?.persist?.().catch(() => false);
+}
 
 export async function eraseEverything() {
   const shareStats = await loadShareStats();

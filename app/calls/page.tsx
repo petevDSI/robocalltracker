@@ -37,7 +37,7 @@ export default function Calls() {
           </div>
           <span className="hero-ic"><Icon name="home" /></span>
           <h1 className="calls-count">{data ? `${calls.length} ${calls.length === 1 ? "call" : "calls"}` : "Your calls"}</h1>
-          <p className="rpt-when">{withRecording ? `${withRecording} with a recording. ` : ""}Saved in this browser.</p>
+          <p className="rpt-when">{withRecording ? `${withRecording} with a recording. ` : ""}Saved in this browser. <Link href="/phone#backup" style={{ color: "inherit", textDecoration: "underline" }}>Back up</Link></p>
           {data && (
             <p className="calls-actions">
               <Link className="rpt-pill solid" href="/add">Add a call</Link>
