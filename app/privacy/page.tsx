@@ -18,7 +18,7 @@ const SECTIONS: [string, string[]][] = [
     "It does not include your name, email, phone number, a user or device ID, recordings or notes. We do not link it to your account.",
     "Turn it off on the Add call screen or under My phone. Because it is not linked to you, we cannot find and remove what was already sent. We keep it for as long as we run the statistics.",
   ]],
-  ["Your account (optional)", [
+  ["Your account (paid plan only)", [
     "If you sign in, we keep your email address and sign-in records, which can include your IP address and browser type. Cookies keep you signed in.",
     "Signing in does not upload your calls. You can delete your account on the Account page.",
   ]],

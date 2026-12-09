@@ -10,7 +10,7 @@ import { PAID_FEATURES } from "@/lib/paid";
 
 const authClient = createAuthClient();
 const CODE_LENGTH = 6; // Neon Auth email codes
-const SUB = "Logging calls works without one. Paid features need you signed in.";
+const SUB = "Free tracking needs no account. Sign in to subscribe or manage your plan.";
 
 /** The client may throw or return { error }; treat both as failure. */
 async function call<T extends { error?: unknown }>(request: Promise<T>): Promise<T> {
@@ -46,7 +46,7 @@ function PlanBox({ plan }: { plan: Status | undefined }) {
       {!plan ? <p className="mute">Checking…</p>
         : plan.error ? <p className="error">{plan.error}</p>
         : plan.paid ? <p>Paid plan.{plan.ends ? ` Cancelled: it ends ${date(plan.ends)} and you won't be charged again.` : " Renews automatically until you cancel."}</p>
-        : <p>Free. {plan.packetUntil && `You can still download your evidence packet until ${date(plan.packetUntil)}. `}<Link href="/subscribe">See the paid plan</Link></p>}
+        : <p>No paid plan on this email. {plan.packetUntil && `You can still download your evidence packet until ${date(plan.packetUntil)}. `}<Link href="/subscribe">See the paid plan</Link></p>}
       {plan?.customer && <button type="button" className="btn" disabled={busy} onClick={billing}>Card, receipts and cancel</button>}
       {error && <p className="error" role="alert">{error}</p>}
     </>
@@ -125,8 +125,8 @@ export default function Account() {
       <div className="signin-side">
         <div className="signin-col">
           <Link className="signin-logo" href="/" aria-label="RoboCall Tracker front page"><Logo /></Link>
-          <h1>{sent ? "Check your email" : "Sign in or create your account"}</h1>
-          <p className="mute">{sent ? <>We sent a {CODE_LENGTH}-digit code to <b>{email}</b></> : "No password to remember. We email you a code."}</p>
+          <h1>{sent ? "Check your email" : "Sign in"}</h1>
+          <p className="mute">{sent ? <>We sent a {CODE_LENGTH}-digit code to <b>{email}</b></> : `${SUB} No password: we email you a code.`}</p>
           <form onSubmit={(e) => {
             e.preventDefault();
             setResent(false);
@@ -163,9 +163,9 @@ export default function Account() {
 
           {!sent ? (
             <>
-              <p className="center"><Link className="link" href="/calls">Not now, keep logging calls free</Link></p>
+              <p className="center"><Link className="link" href="/calls">Keep tracking free, no account needed</Link></p>
               <div className="signin-why">
-                <h2>The paid plan uses your account for</h2>
+                <h2>The paid plan includes</h2>
                 <ul>{PAID_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
               </div>
             </>

@@ -6,6 +6,7 @@ import ContactForm from "./ContactForm";
 export const metadata: Metadata = { title: "Contact us · RoboCall Tracker" };
 
 const ANSWERS: [string, string][] = [
+  ["Do I need an account?", "No. Free tracking needs no account. Sign in only to subscribe or manage your plan."],
   ["How do I cancel?", "Tap the button at the top right to open your account, then Card, receipts and cancel."],
   ["Where are my calls saved?", "In this browser, on this device. Signing in does not upload them."],
   ["Do I have a case?", "We can't say. We are not lawyers. The evidence packet is there to hand to one."],
