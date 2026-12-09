@@ -47,3 +47,6 @@ body:has(.rpt)>footer{max-width:720px;margin:0 auto;padding:40px 20px 0}
 .rpt-route legend{width:100%;font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin-bottom:6px;padding:0}
 .rpt-route .rpt-pill{white-space:normal;text-align:left;border-radius:14px}
 .rpt-rows li .rpt-best{display:inline-block;max-width:none;color:var(--blue);margin-left:8px;padding:2px 8px;border-radius:99px;font:700 12px Figtree,system-ui,sans-serif;background:var(--tint);color:var(--blue)}
+
+.rpt-next{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--tint)}
+.rpt-next ol{margin:8px 0;padding-left:20px;display:grid;gap:4px}.rpt-next p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}

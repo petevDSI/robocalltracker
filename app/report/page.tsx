@@ -37,8 +37,8 @@ function Copy({ text, label = "Copy", what }: { text: string; label?: string; wh
   );
 }
 
-const Out = ({ href, children = "Open" }: { href: string; children?: React.ReactNode }) => (
-  <a className="rpt-pill solid" href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+const Out = ({ href, children = "Open", onOpen }: { href: string; children?: React.ReactNode; onOpen?: () => void }) => (
+  <a className="rpt-pill solid" href={href} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{children}</a>
 );
 
 export default function Report() {
@@ -48,6 +48,7 @@ export default function Report() {
   const [sentTo, setSentTo] = useState("FTC DoNotCall.gov");
   const [chosen, setChosen] = useState<Route | null>(null);
   const [message, setMessage] = useState("");
+  const [fccOpened, setFccOpened] = useState(false);
   // "Report this call" on a call's page arrives as /report?call=<id>.
   useEffect(() => setPicked(new URLSearchParams(location.search).get("call") ?? ""), []);
   const call = data?.calls.find((c) => c.id === picked) ?? data?.calls[0];
@@ -157,7 +158,7 @@ export default function Report() {
                         <span>{paid ? "We fill in the call details. Add the date and your contact details. The FCC says your information will most likely be shared with the provider you select." : "Type it in yourself for free, or let us fill in the call details."}</span>
                         {!paid && <span className="rpt-lock"><Locked feature="The filled-in FCC form" className="link">Fill it in for me</Locked></span>}
                       </div>
-                      <Out href={paid ? fccLink(call, data!.phone.number, data!.managers) : FCC_FORM}>{paid ? "Open filled in" : "Open"}</Out>
+                      <Out href={paid ? fccLink(call, data!.phone.number, data!.managers) : FCC_FORM} onOpen={() => setFccOpened(true)}>{paid ? "Open filled in" : "Open"}</Out>
                     </>
                   ),
                   state: <><div><b>Your state attorney general</b>{tag}<span>Pick your state</span></div><Out href={AGENCIES[2][0]} /></>,
@@ -165,6 +166,25 @@ export default function Report() {
                 return <li key={d}>{items[d]}</li>;
               })}
             </ul>
+            {fccOpened && (
+              <div className="rpt-next" role="status">
+                <b>On the FCC page, you still add:</b>
+                <ol>
+                  <li>The date of the call: <span className="num">{dateOnly(call.when.slice(0, 10))}</span>. Check that the date box matches.</li>
+                  <li>Your name, address and email.</li>
+                  <li>Then submit. The FCC shows a confirmation number. Copy it.</li>
+                </ol>
+                <p>
+                  <Copy text={dateOnly(call.when.slice(0, 10))} label="Copy date" what="call date" />{" "}
+                  <button type="button" className="rpt-pill solid" onClick={() => {
+                    setSentTo("FCC");
+                    const box = document.getElementById("filing");
+                    box?.setAttribute("open", "");
+                    box?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }}>I filed it: save my confirmation</button>
+                </p>
+              </div>
+            )}
           </section>
 
           <section>
@@ -174,7 +194,7 @@ export default function Report() {
                 {data!.filings.map((f) => <li key={f.id}><div><b>{f.where}</b><span>{[f.ref, dateOnly(f.date)].filter(Boolean).join(", ")}</span></div></li>)}
               </ul>
             )}
-            <details className="rpt-more">
+            <details className="rpt-more" id="filing">
               <summary>Add a report you sent</summary>
               <form onSubmit={record}>
                 <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where" value={sentTo} onChange={(e) => setSentTo(e.target.value)}><option>FTC DoNotCall.gov</option><option>FTC ReportFraud</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
