@@ -87,8 +87,8 @@ export default function Front() {
               <a className="ghost" href="#how">See how it works</a>
             </div>
           </div>
-          <figure className="lp-record" aria-label="Example of a saved call record, with made-up details">
-            <header><span>Example record, made-up details</span><span>Voicemail</span></header>
+          <figure className="lp-record" aria-label="Sample of a saved call record">
+            <header><span>Sample record</span><span>Voicemail</span></header>
             <strong>(870) 555-0132</strong>
             <div className="wave" aria-hidden="true">{[...BARS].map((x, i) => <i key={i} style={{ height: `${18 + parseInt(x, 16) * 5.4}%` }} />)}</div>
             <header><span>Original file fingerprint {BARS.slice(0, 16)}</span></header>
