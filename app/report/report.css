@@ -43,3 +43,7 @@ body:has(.rpt)>footer{max-width:720px;margin:0 auto;padding:40px 20px 0}
 .hero-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#1d3a8a,#0e1d52);box-shadow:inset 0 0 0 1px #ffffff26;margin:24px 0 0}
 .hero-ic .icon{width:28px;height:28px;stroke:#8fd3ff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hero-ic+h1{margin-top:16px!important}
+.rpt-route{border:0;margin:12px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rpt-route legend{width:100%;font:600 14px Figtree,system-ui,sans-serif;color:var(--mute);margin-bottom:6px;padding:0}
+.rpt-route .rpt-pill{white-space:normal;text-align:left;border-radius:14px}
+.rpt-rows li .rpt-best{display:inline-block;max-width:none;color:var(--blue);margin-left:8px;padding:2px 8px;border-radius:99px;font:700 12px Figtree,system-ui,sans-serif;background:var(--tint);color:var(--blue)}

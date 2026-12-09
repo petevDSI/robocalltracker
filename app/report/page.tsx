@@ -9,6 +9,7 @@ import { useData } from "@/components/ui";
 import { fccLink } from "@/lib/fcc";
 import { dateOnly, full, localNow, time } from "@/lib/format";
 import { AGENCIES, CARRIERS, FCC_FORM, FTC_FRAUD } from "@/lib/links";
+import { defaultRoute, order, ROUTE_NOTE, ROUTES, type Dest, type Route } from "@/lib/routing";
 import { facts, summary } from "@/lib/report";
 import { saveCall, saveFiling } from "@/lib/store";
 import "./report.css";
@@ -43,11 +44,14 @@ export default function Report() {
   const { data, error, reload } = useData();
   const paid = usePaid();
   const [picked, setPicked] = useState("");
-  const [sentTo, setSentTo] = useState("FTC");
+  const [sentTo, setSentTo] = useState("FTC DoNotCall.gov");
+  const [chosen, setChosen] = useState<Route | null>(null);
   const [message, setMessage] = useState("");
   // "Report this call" on a call's page arrives as /report?call=<id>.
   useEffect(() => setPicked(new URLSearchParams(location.search).get("call") ?? ""), []);
   const call = data?.calls.find((c) => c.id === picked) ?? data?.calls[0];
+  // The suggestion follows the call until the person picks one themselves.
+  const route = chosen ?? defaultRoute(call);
 
   async function record(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -57,7 +61,7 @@ export default function Report() {
     const where = get("where") + (get("carrier") ? ` (${get("carrier")})` : "");
     await saveFiling({ id: crypto.randomUUID(), where, ref: get("ref"), date: get("date") });
     form.reset();
-    setSentTo("FTC");
+    setSentTo("FTC DoNotCall.gov");
     setMessage("Saved.");
     await reload();
   }
@@ -130,27 +134,34 @@ export default function Report() {
           <section>
             <h2><i>2</i>Send it</h2>
             <p className="rpt-fine">You review and send every report yourself.</p>
+            <fieldset className="rpt-route">
+              <legend>What fits best?</legend>
+              {ROUTES.map(([key, label]) => (
+                <button key={key} type="button" className={`rpt-pill${route === key ? " solid" : ""}`} aria-pressed={route === key} onClick={() => setChosen(key)}>{label}</button>
+              ))}
+            </fieldset>
+            <p className="rpt-fine">{ROUTE_NOTE[route]}</p>
             <ul className="rpt-rows">
-              <li>
-                <div><b>Federal Trade Commission</b><span>DoNotCall.gov, for unwanted calls</span></div>
-                <Out href={AGENCIES[0][0]} />
-              </li>
-              <li>
-                <div>
-                  <b>Federal Communications Commission</b>
-                  <span>{paid ? "We fill in the call details. Add the date and your contact details. The FCC says your information will most likely be shared with the provider you select." : "Type it in yourself for free, or let us fill in the call details."}</span>
-                  {!paid && <span className="rpt-lock"><Locked feature="The filled-in FCC form" className="link">Fill it in for me</Locked></span>}
-                </div>
-                <Out href={paid ? fccLink(call, data!.phone.number, data!.managers) : FCC_FORM}>{paid ? "Open filled in" : "Open"}</Out>
-              </li>
-              <li>
-                <div><b>Your state attorney general</b><span>Pick your state</span></div>
-                <Out href={AGENCIES[2][0]} />
-              </li>
-              <li>
-                <div><b>FTC fraud report</b><span>If you lost money or know who called</span></div>
-                <Out href={FTC_FRAUD} />
-              </li>
+              {order(route).map((d, i) => {
+                const best = i === 0;
+                const tag = best ? <span className="rpt-best">Best fit</span> : null;
+                const items: Record<Dest, React.ReactNode> = {
+                  dnc: <><div><b>FTC: DoNotCall.gov</b>{tag}<span>Short form for unwanted calls</span></div><Out href={AGENCIES[0][0]} /></>,
+                  fraud: <><div><b>FTC: ReportFraud</b>{tag}<span>If you lost money or know who called</span></div><Out href={FTC_FRAUD} /></>,
+                  fcc: (
+                    <>
+                      <div>
+                        <b>Federal Communications Commission</b>{tag}
+                        <span>{paid ? "We fill in the call details. Add the date and your contact details. The FCC says your information will most likely be shared with the provider you select." : "Type it in yourself for free, or let us fill in the call details."}</span>
+                        {!paid && <span className="rpt-lock"><Locked feature="The filled-in FCC form" className="link">Fill it in for me</Locked></span>}
+                      </div>
+                      <Out href={paid ? fccLink(call, data!.phone.number, data!.managers) : FCC_FORM}>{paid ? "Open filled in" : "Open"}</Out>
+                    </>
+                  ),
+                  state: <><div><b>Your state attorney general</b>{tag}<span>Pick your state</span></div><Out href={AGENCIES[2][0]} /></>,
+                };
+                return <li key={d}>{items[d]}</li>;
+              })}
             </ul>
           </section>
 
@@ -164,7 +175,7 @@ export default function Report() {
             <details className="rpt-more">
               <summary>Add a report you sent</summary>
               <form onSubmit={record}>
-                <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where" value={sentTo} onChange={(e) => setSentTo(e.target.value)}><option>FTC</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
+                <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where" value={sentTo} onChange={(e) => setSentTo(e.target.value)}><option>FTC DoNotCall.gov</option><option>FTC ReportFraud</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
                 {sentTo === "Carrier abuse report" && <div className="field"><label htmlFor="carrier">Carrier name</label><input id="carrier" name="carrier" maxLength={60} /></div>}
                 <div className="field"><label htmlFor="ref">Confirmation number, if you got one</label><input id="ref" name="ref" maxLength={80} /></div>
                 <div className="field"><label htmlFor="date">Date sent</label><input id="date" name="date" type="date" required defaultValue={localNow().slice(0, 10)} /></div>
