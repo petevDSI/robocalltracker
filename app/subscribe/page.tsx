@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePlan } from "@/components/Paid";
 import { Page } from "@/components/ui";
 import { LOCKS, PAID_FEATURES, PRICE, TEST_COPY } from "@/lib/paid";
+import { track } from "@/lib/track";
 
 export default function Subscribe() {
   const plan = usePlan();
@@ -20,6 +21,7 @@ export default function Subscribe() {
       const res = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ interval, agreed }) });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
+      track("checkout_started", { plan: interval });
       location.assign(body.url);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Checkout didn't open. Try again.");

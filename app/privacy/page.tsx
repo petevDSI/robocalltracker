@@ -22,6 +22,10 @@ const SECTIONS: [string, string[]][] = [
     "It does not include your name, email, phone number, a user or device ID, recordings or notes. We do not link it to your account.",
     "Turn it off on the Add call screen or under My phone. Because it is not linked to you, we cannot find and remove what was already sent. We keep it for as long as we run the statistics.",
   ]],
+  ["Visit counts", [
+    "We use Vercel Web Analytics to count visits to our pages and a few actions: opening the tracker from an article, saving a call, downloading a backup, list or packet, logging a filing, and starting checkout. For each action we get only its name and a yes/no or fixed choice, such as whether it was your first call or whether a file was attached.",
+    "We never send a phone number, call details, notes, file names or call IDs. Page addresses are stripped of call IDs and query strings before they are sent.",
+  ]],
   ["Your account (paid plan only)", [
     "If you sign in, we keep your email address and sign-in records, which can include your IP address and browser type. Cookies keep you signed in.",
     "Signing in does not upload your calls. You can delete your account on the Account page.",

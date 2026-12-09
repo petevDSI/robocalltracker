@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import TrackLink from "@/components/TrackLink";
 import { NOT_LEGAL } from "@/lib/notice";
 import { PAID_FEATURES, PRICE } from "@/lib/paid";
 import { SITE } from "@/lib/articles";
@@ -68,7 +69,7 @@ export function Cta({ state, compact = false }: { state?: string; compact?: bool
     return (
       <aside className="cta-slim">
         <p><b>Got one of these calls{where}?</b> Save it while you still have the voicemail.</p>
-        <Link className="art-btn" href="/calls">Start tracking free</Link>
+        <TrackLink where="slim" className="art-btn" href="/calls">Start tracking free</TrackLink>
       </aside>
     );
   return (
@@ -79,7 +80,7 @@ export function Cta({ state, compact = false }: { state?: string; compact?: bool
       <ul>{PAID_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
       <div className="cta-buttons">
         <Link className="art-btn" href="/subscribe">Get the paid plan</Link>
-        <Link className="art-ghost" href="/calls">Start tracking free</Link>
+        <TrackLink where="full" className="art-ghost" href="/calls">Start tracking free</TrackLink>
       </div>
       <small>{PRICE} We can&apos;t promise any payment from a call.</small>
     </aside>

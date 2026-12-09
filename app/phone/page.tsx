@@ -7,6 +7,7 @@ import { backupName, buildBackup, describeRestore, planRestore, readBackup } fro
 import { full } from "@/lib/format";
 import { addFile, applyRestore, eraseEverything, loadLastBackup, loadShareStats, savePhone, saveLastBackup, saveShareStats } from "@/lib/store";
 import type { Phone } from "@/lib/types";
+import { track } from "@/lib/track";
 
 export default function MyPhone() {
   const { data, error, reload } = useData();
@@ -37,6 +38,7 @@ export default function MyPhone() {
       Object.assign(document.createElement("a"), { href: url, download: backupName(now) }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       await saveLastBackup(now.toISOString());
+      track("export_downloaded", { kind: "backup" });
       setLast(now.toISOString());
       setBackupMsg("Backup downloaded. Keep a copy somewhere other than this phone or computer.");
     } catch {

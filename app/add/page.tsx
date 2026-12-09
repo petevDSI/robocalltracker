@@ -17,8 +17,9 @@ import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
 import { toStat, VOICES } from "@/lib/stats";
-import { addFile, loadData, loadShareStats, saveCall, saveShareStats, sendStat } from "@/lib/store";
+import { addFile, countCalls, loadData, loadShareStats, saveCall, saveShareStats, sendStat } from "@/lib/store";
 import type { Call } from "@/lib/types";
+import { track } from "@/lib/track";
 
 function FilePick({ label, hint, accept, name, onPick }: { label: string; hint: string; accept: string; name: string; onPick: (files: File[]) => void }) {
   const [chosen, setChosen] = useState("");
@@ -98,7 +99,9 @@ export default function Add() {
         fileIds,
         createdAt: new Date().toISOString(),
       };
+      const first = (await countCalls().catch(() => 1)) === 0;
       await saveCall(call);
+      track("call_saved", { first, file: fileIds.length > 0 });
       if (share) await loadData().then((d) => sendStat(toStat(call, d.phone)), () => {});
       router.push(`/call/${call.id}`);
     } catch {

@@ -13,6 +13,7 @@ import { warnings } from "@/lib/rules";
 import "../report/report.css";
 import "../calls/calls.css";
 import "./packet.css";
+import { track } from "@/lib/track";
 
 const CONTENTS = [
   ["Summary (PDF)", "Your phone details and a timeline, in five sections, ready to print."],
@@ -37,12 +38,14 @@ export default function Packet() {
   function downloadList() {
     if (!data) return;
     save(new Blob([csv(callRows(data.calls, data.files, data.phone, data.lookups, data.managers))], { type: "text/csv" }), `robocall-list-${today()}.csv`);
+    track("export_downloaded", { kind: "list" });
   }
   async function download() {
     if (!data) return;
     setStatus("Building…");
     try {
       save(await buildPacket(data), `robocall-packet-${today()}.zip`);
+      track("export_downloaded", { kind: "packet" });
       setStatus("Downloaded. Keep a copy somewhere safe.");
     } catch {
       setStatus("Could not build the packet. Try on a computer if the recordings are large.");

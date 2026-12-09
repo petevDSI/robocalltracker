@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { NOT_LEGAL } from "@/lib/notice";
 import Nav from "@/components/Nav";
+import PageViews from "@/components/Analytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms of Service</Link>
         </footer>
         <Nav />
+        <PageViews />
       </body>
     </html>
   );

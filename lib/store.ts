@@ -58,6 +58,7 @@ export async function saveManager(number: string, manager: Manager) {
   await run("settings", "readwrite", (s) => s.put({ ...all, [number]: manager }, "managers"));
 }
 
+export const countCalls = () => run<number>("calls", "readonly", (s) => s.count());
 export const saveCall = (call: Call) => run("calls", "readwrite", (s) => s.put(call));
 export const saveFiling = (filing: Filing) => run("filings", "readwrite", (s) => s.put(filing));
 export const savePhone = (phone: Phone) => run("settings", "readwrite", (s) => s.put(phone, "phone"));

@@ -12,6 +12,7 @@ import { AGENCIES, CARRIERS, FCC_FORM, FTC_FRAUD } from "@/lib/links";
 import { defaultRoute, order, ROUTE_NOTE, ROUTES, type Dest, type Route } from "@/lib/routing";
 import { facts, summary } from "@/lib/report";
 import { saveCall, saveFiling } from "@/lib/store";
+import { destination, track } from "@/lib/track";
 import "./report.css";
 
 function Copy({ text, label = "Copy", what }: { text: string; label?: string; what: string }) {
@@ -60,6 +61,7 @@ export default function Report() {
     const get = (k: string) => String(f.get(k) ?? "").trim();
     const where = get("where") + (get("carrier") ? ` (${get("carrier")})` : "");
     await saveFiling({ id: crypto.randomUUID(), where, ref: get("ref"), date: get("date") });
+    track("filing_logged", { to: destination(get("where")) });
     form.reset();
     setSentTo("FTC DoNotCall.gov");
     setMessage("Saved.");
