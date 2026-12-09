@@ -3,22 +3,22 @@ import { callRows, csv, summary } from "./report";
 import type { Data } from "./store";
 import { NOT_LEGAL } from "./notice";
 import { sha256 } from "./store";
-import { summaryHtml } from "./packetHtml";
+import { summaryPdf } from "./packetPdf";
 
 const safe = (name: string) => name.replace(/[^\w.\- ]+/g, "_").replace(/^\.+/, "_").slice(-80);
 
 export async function buildPacket({ calls, files, filings, phone, lookups, managers }: Data) {
   const zip: Zippable = {};
-  const prints: { name: string; path: string; sha: string; match: boolean }[] = [];
+  const prints: { name: string; sha: string; match: boolean }[] = [];
   const manifest = [["File in packet", "Original name", "Bytes", "SHA-256 when added", "SHA-256 at export", "Match", "Added (UTC)"]];
   for (const f of files) {
     const path = `originals/${f.id.slice(0, 8)}-${safe(f.name)}`;
     const now = await sha256(f.blob);
     zip[path] = [new Uint8Array(await f.blob.arrayBuffer()), { level: 0 }];
-    prints.push({ name: f.name, path, sha: now, match: now === f.sha256 });
+    prints.push({ name: f.name, sha: now, match: now === f.sha256 });
     manifest.push([path, f.name, String(f.size), f.sha256, now, now === f.sha256 ? "Yes" : "NO", f.addedAt]);
   }
-  zip["summary.html"] = strToU8(summaryHtml({ calls, files, filings, phone, lookups, managers }, prints));
+  zip["summary.pdf"] = [await summaryPdf({ calls, files, filings, phone, lookups, managers }, prints), { level: 0 }];
   zip["summary.txt"] = strToU8(`RoboCall Tracker evidence summary\nExported ${new Date().toISOString()}\n${NOT_LEGAL}\n\n${summary(calls, files, filings, phone, managers)}\n`);
   zip["calls.csv"] = strToU8(csv(callRows(calls, files, phone, lookups, managers)));
   zip["filings.csv"] = strToU8(csv([["Sent to", "Confirmation or ticket", "Date"], ...filings.map((f) => [f.where, f.ref, f.date])]));

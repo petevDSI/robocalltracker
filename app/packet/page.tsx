@@ -15,7 +15,7 @@ import "../calls/calls.css";
 import "./packet.css";
 
 const CONTENTS = [
-  ["Printable summary", "Your phone details and a timeline, in five sections. Open it and print to make a PDF."],
+  ["Summary (PDF)", "Your phone details and a timeline, in five sections, ready to print."],
   ["Call log spreadsheet", "Every field, every version of your notes, and the flags."],
   ["Original files", "Unchanged, each with its fingerprint."],
   ["How to check the files", "Steps to confirm nothing was altered."],
