@@ -1,3 +1,4 @@
+import { GUIDES, guidePath } from "@/lib/guides";
 import { PUBLISHED, SITE, STATES, path, summary } from "@/lib/articles";
 import { NOT_LEGAL } from "@/lib/notice";
 import { PRICE } from "@/lib/paid";
@@ -11,6 +12,11 @@ export function GET() {
 
 - [Start logging calls](${SITE}/calls): free, no account or card.
 - [Paid plan](${SITE}/subscribe): transcripts, screenshot reading, carrier lookups, filled-in FCC form and evidence packet. ${PRICE}
+
+## How-to guides
+
+- [All guides](${SITE}/resources)
+${GUIDES.map((g) => `- [${g.title}](${SITE}${guidePath(g)}): ${g.description}`).join("\n")}
 
 ## Robocall laws by state (sources checked ${PUBLISHED})
 

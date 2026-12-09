@@ -41,6 +41,11 @@ export default function Articles() {
           <Link key={slug} href={`/articles/robocall-laws/${slug}`}><b>{name} robocall laws</b><span>{text}</span></Link>
         ))}
       </div>
+      <Link className="art-feature" href="/resources">
+        <h2>How-to guides</h2>
+        <p>Save a voicemail, choose useful screenshots, pick where to report and get ready for a lawyer.</p>
+        <span>Browse the guides →</span>
+      </Link>
       <Cta />
     </Shell>
   );

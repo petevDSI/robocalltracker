@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Cta, JsonLd, Shell } from "@/components/Article";
+import { PUBLISHED, SITE, day } from "@/lib/articles";
+import { GUIDES, guideBySlug, guidePath } from "@/lib/guides";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const g = guideBySlug((await params).slug);
+  if (!g) return {};
+  return {
+    title: `${g.seo_title} · RoboCall Tracker`,
+    description: g.description,
+    alternates: { canonical: guidePath(g) },
+    openGraph: { title: g.seo_title, description: g.description, url: guidePath(g), siteName: "RoboCall Tracker", type: "article", publishedTime: PUBLISHED, modifiedTime: g.checked, images: ["/share-card.png"] },
+  };
+}
+
+export default async function Guide({ params }: Props) {
+  const g = guideBySlug((await params).slug);
+  if (!g) notFound();
+  const org = { "@type": "Organization", name: "RoboCall Tracker", url: SITE };
+  const more = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 4);
+  return (
+    <Shell
+      trail={[["Home", "/"], ["Resources", "/resources"], [g.title, guidePath(g)]]}
+      kicker={`Guide · Sources checked ${day(g.checked)}`}
+      title={g.title}
+      lead={g.lead}
+    >
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: PUBLISHED, dateModified: g.checked, author: org, publisher: org, mainEntityOfPage: SITE + guidePath(g) }} />
+      <article className="art-prose" dangerouslySetInnerHTML={{ __html: g.html }} />
+      <Cta />
+      <h2>More guides</h2>
+      <div className="art-chips">
+        {more.map((x) => <Link key={x.slug} href={guidePath(x)}>{x.title.length > 48 ? x.seo_title : x.title}</Link>)}
+        <Link href="/resources">All guides</Link>
+        <Link href="/articles/robocall-laws">State laws</Link>
+      </div>
+    </Shell>
+  );
+}
