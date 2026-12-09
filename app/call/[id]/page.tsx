@@ -11,7 +11,7 @@ import { CopyButton, useData } from "@/components/ui";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
 import { facts } from "@/lib/report";
-import { digits, dncCovered, findSensitiveNumber, missing, nameLabel, stopText, warnings } from "@/lib/rules";
+import { autoFilledText, digits, dncCovered, findSensitiveNumber, missing, nameLabel, stopText, warnings } from "@/lib/rules";
 import { deleteCall, saveCall } from "@/lib/store";
 import type { EvidenceFile } from "@/lib/types";
 import "../../report/report.css";
@@ -71,7 +71,7 @@ export default function CallDetail() {
   const rows = ([
     ["Who called", `${call.company || "Not identified yet"}${call.company ? ` (${nameLabel(call).toLowerCase()})` : ""}`],
     ["What happened", call.outcome], ["Speaker", call.voice], ["Call back", call.callback], ["Length", call.duration],
-    ["Caller ID name", call.cnam], ["Product pitched", call.pitch], ["Website or code", call.web], ["Name learned", call.nameSource],
+    ["Caller ID name", call.cnam], ["Product pitched", call.pitch], ["Website or code", call.web], ["Name learned", call.nameSource], ["Read automatically from your files", autoFilledText(call)],
     ["Asked to stop", stopText(call)], ["Stop method", call.stopMethod], ["Stop request sent to", call.stopRecipient ?? ""], ["Dialer signs", call.signs.join(", ")],
     ["Asked for", call.askedFor.join(", ")], ["Money", call.money === "No" ? "" : call.money], ["Disruption", call.disruption.join(", ")],
     ["On Do Not Call 31+ days", dncCovered(data.phone.dncDate, call.when) ? "Yes" : ""],

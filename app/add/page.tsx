@@ -42,6 +42,7 @@ export default function Add() {
   const [screenshots, setScreenshots] = useState<File[]>([]);
   const [reading, setReading] = useState(false);
   const transcript = useRef("");
+  const filled = useRef(new Map<string, string>());
   // null until the saved choice is read, so nothing is sent against the user's wishes.
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
@@ -66,6 +67,8 @@ export default function Add() {
       const stopStatus = ({ Yes: "yes", No: "no", "Not sure": "unsure" } as const)[answer as "Yes" | "No" | "Not sure"];
       const stopDate = askedStop ? get("stopDate") : "";
       const said = get("said");
+      // Only what the reader filled in and the person left as it was counts; anything they typed or changed is theirs.
+      const autoFilled = [...filled.current].filter(([name, value]) => value && get(name) === value.trim()).map(([name]) => name);
       const call: Call = {
         id: crypto.randomUUID(),
         when: get("when"),
@@ -91,6 +94,7 @@ export default function Add() {
         money: get("money"),
         disruption: all("disruption"),
         notes: notesFor(said, transcript.current, new Date().toISOString()),
+        ...(autoFilled.length && { autoFilled }),
         fileIds,
         createdAt: new Date().toISOString(),
       };
@@ -125,7 +129,7 @@ export default function Add() {
           <FilePick onPick={setScreenshots} name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
           <UploadHelp kind="screenshot" />
           {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
-          <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} />
+          <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} onFilled={(m) => { filled.current = m; }} />
           <p className="rpt-fine">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
         </section>
         <section>

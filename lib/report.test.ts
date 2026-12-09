@@ -49,6 +49,14 @@ describe("stop requests in the report", () => {
   });
 });
 
+describe("automatic reading in the report", () => {
+  it("names what was read automatically and stays silent otherwise", () => {
+    const text = summary([{ ...call, autoFilled: ["shown", "said"] }], [], [], EMPTY_PHONE);
+    expect(text).toContain("read automatically from the files and not changed by the person who saved the call: number shown, what was said");
+    expect(summary([call], [], [], EMPTY_PHONE)).not.toContain("read automatically");
+  });
+});
+
 describe("FTC link", () => {
   it("sends unwanted calls to the Do Not Call report page", () => {
     expect(AGENCIES[0][0]).toBe("https://www.donotcall.gov/report.html");

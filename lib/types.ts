@@ -26,6 +26,7 @@ export type Call = {
   stopStatus?: "yes" | "no" | "unsure"; // absent = never answered (older calls, bulk imports)
   stopDate?: string; // when the stop request was made: YYYY-MM-DDTHH:mm, may be before this call
   stopRecipient?: string; // who or what number it went to
+  autoFilled?: string[]; // form fields filled by automatic reading and left as read (names like "shown", "when")
   signs: string[];
   company: string;
   nameSource: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysAfterStop, digits, dncCovered, findSensitiveNumber, isOffHours, sameCallbackCount, stopStatus, stopText, warnings } from "./rules";
+import { daysAfterStop, digits, dncCovered, findSensitiveNumber, isOffHours, sameCallbackCount, autoFilledText, stopStatus, stopText, warnings } from "./rules";
 import { EMPTY_PHONE, type Call } from "./types";
 
 const call = (o: Partial<Call>): Call => ({
@@ -53,6 +53,11 @@ describe("call rules", () => {
     const after = call({ id: "2", when: "2026-12-01T09:00", askedStop: true, stopStatus: "yes", stopDate: "2026-12-06T09:00" });
     const later = call({ id: "3", when: "2026-12-04T08:00" });
     expect(daysAfterStop(later, [unsure, after, later])).toBeNull();
+  });
+  it("lists what automatic reading filled in, in plain words", () => {
+    expect(autoFilledText(call({}))).toBe("");
+    expect(autoFilledText(call({ autoFilled: [] }))).toBe("");
+    expect(autoFilledText(call({ autoFilled: ["shown", "when", "said", "bogus"] }))).toBe("number shown, date and time, what was said");
   });
   it("groups calls that share a callback number", () => {
     const a = call({ id: "1", callback: "833-555-0147" });

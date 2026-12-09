@@ -45,12 +45,15 @@ export default function AutoFill({
   screenshots,
   onTranscript,
   onBusy,
+  onFilled,
 }: {
   form: React.RefObject<HTMLFormElement | null>;
   recording?: File;
   screenshots: File[];
   onTranscript: (text: string) => void;
   onBusy: (busy: boolean) => void;
+  /** Gets the fields this component filled, as name to value. The same map is kept up to date. */
+  onFilled?: (fields: Map<string, string>) => void;
 }) {
   const [agreed, setAgreed] = useState(false);
   const paid = usePaid();
@@ -78,6 +81,7 @@ export default function AutoFill({
       if (!res.ok) throw new Error(data.error);
       if (abort.signal.aborted || !form.current) return;
       const count = fill(form.current, data.fields, data.transcript, mine.current);
+      onFilled?.(mine.current);
       if (data.transcript) onTranscript(data.transcript);
       const needed = ["shown", "when"].filter((n) => !(form.current!.elements.namedItem(n) as HTMLInputElement).value);
       setStatus(

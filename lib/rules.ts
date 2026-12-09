@@ -32,6 +32,15 @@ export const stopText = (c: Call): string => {
   return "";
 };
 
+const AUTO_LABELS: Record<string, string> = {
+  shown: "number shown", when: "date and time", callback: "callback number", cnam: "caller ID name", duration: "length",
+  company: "company name", pitch: "product pitched", web: "website or code", said: "what was said",
+};
+
+/** Fields the app read from the user's files and the user left as read. Empty when nothing was filled automatically. */
+export const autoFilledText = (c: Call): string =>
+  (c.autoFilled ?? []).filter((n) => n in AUTO_LABELS).map((n) => AUTO_LABELS[n]).join(", ");
+
 /** Short answer for spreadsheet cells. */
 export const stopLabel = (c: Call) => ({ yes: "Yes", no: "No", unsure: "Not sure", unrecorded: "Not recorded" })[stopStatus(c)];
 

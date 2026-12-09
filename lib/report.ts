@@ -1,7 +1,7 @@
 import { describeLookup, type Lookup } from "./carrier";
 import { dateOnly, full } from "./format";
 import { describeManager, managerLines, type Managers } from "./tollfree";
-import { daysAfterStop, digits, isOffHours, nameLabel, stopLabel, stopStatus, warnings } from "./rules";
+import { daysAfterStop, digits, isOffHours, autoFilledText, nameLabel, stopLabel, stopStatus, warnings } from "./rules";
 import type { Call, EvidenceFile, Filing, Phone } from "./types";
 
 const list = (a: string[]) => a.join(", ");
@@ -23,7 +23,7 @@ export function summary(calls: Call[], files: EvidenceFile[], filings: Filing[],
   const sections: [string, Part[]][] = [
     ["CALL TRAIL", [
       `Phone called: ${called}`,
-      each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed"]),
+      each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed", autoFilledText(c) && `read automatically from the files and not changed by the person who saved the call: ${autoFilledText(c)}`]),
     ]],
     ["RECORDINGS AND CALL MECHANICS", [
       each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said${c.notes[c.notes.length - 1].source ? " (machine transcript)" : ""}: "${c.notes[c.notes.length - 1].text}"`]),
