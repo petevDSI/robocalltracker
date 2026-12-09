@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePlan } from "@/components/Paid";
+import Icon from "@/components/Icon";
 import { Page } from "@/components/ui";
-import { LOCKS, PAID_FEATURES, PRICE, TEST_COPY } from "@/lib/paid";
+import { LOCKS, PAID_FEATURES, TEST_COPY } from "@/lib/paid";
 import { track } from "@/lib/track";
 
 export default function Subscribe() {
@@ -30,11 +31,12 @@ export default function Subscribe() {
   }
 
   return (
-    <Page title="Paid plan" sub={PRICE}>
+    <Page title="Paid plan" sub="$2.99/month or $29.99/year. Renews automatically. Cancel online anytime.">
       <div className="card">
-        <ul>{PAID_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
-        <p className="mute">Logging calls, playing your files, the FCC and FTC forms typed by hand, copied summaries and your call list stay free.</p>
-        <p className="mute">Your calls and files stay in the browser you use. They do not yet move between devices.</p>
+        <h2 className="perks-h">What you get</h2>
+        <ul className="perks">{PAID_FEATURES.map((f) => <li key={f}><span className="tick"><Icon name="check" /></span>{f}</li>)}</ul>
+        <p className="free"><b>Always free:</b> logging calls, playing your files, FCC and FTC forms by hand, copied summaries, your call list.</p>
+        <p className="mute">Calls stay in the browser you use. They don&apos;t move between devices yet.</p>
       </div>
       {TEST_COPY && <div className="note">Test copy. Use card 4242 4242 4242 4242, any future date and any 3 digits. No money moves.</div>}
       {LOCKS && plan && (
@@ -44,9 +46,9 @@ export default function Subscribe() {
             : !plan.signedIn ? <p><Link className="btn" href="/account">Sign in to subscribe</Link></p>
             : (
               <form onSubmit={checkout}>
-                <div className="chips">
-                  <label><input type="radio" name="interval" checked={interval === "month"} onChange={() => setInterval("month")} /><span>$2.99 a month</span></label>
-                  <label><input type="radio" name="interval" checked={interval === "year"} onChange={() => setInterval("year")} /><span>$29.99 a year</span></label>
+                <div className="tiers" role="radiogroup" aria-label="Billing">
+                  <label><input type="radio" name="interval" checked={interval === "month"} onChange={() => setInterval("month")} /><span><b>$2.99</b><i>per month</i></span></label>
+                  <label><input type="radio" name="interval" checked={interval === "year"} onChange={() => setInterval("year")} /><span><b>$29.99</b><i>per year</i><em>Save 16%</em></span></label>
                 </div>
                 <p><label><input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> I agree that my card is charged {interval === "year" ? "$29.99 every year" : "$2.99 every month"} until I cancel. I can cancel online anytime on the Account page, and I accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.</label></p>
                 {error && <p className="error" role="alert">{error}</p>}

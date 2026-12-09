@@ -46,7 +46,16 @@ function PlanBox({ plan }: { plan: Status | undefined }) {
       {!plan ? <p className="mute">Checking…</p>
         : plan.error ? <p className="error">{plan.error}</p>
         : plan.paid ? <p>Paid plan.{plan.ends ? ` Cancelled: it ends ${date(plan.ends)} and you won't be charged again.` : " Renews automatically until you cancel."}</p>
-        : <p>No paid plan on this email. {plan.packetUntil && `You can still download your evidence packet until ${date(plan.packetUntil)}. `}<Link href="/subscribe">See the paid plan</Link></p>}
+        : (
+          <>
+            {plan.packetUntil && <p>You can still download your evidence packet until {date(plan.packetUntil)}.</p>}
+            <div className="cta-plan">
+              <b>Unlock the full toolkit</b>
+              <span>$2.99/month or $29.99/year. Cancel anytime.</span>
+              <Link className="btn big" href="/subscribe">Get the paid plan</Link>
+            </div>
+          </>
+        )}
       {plan?.customer && <button type="button" className="btn" disabled={busy} onClick={billing}>Card, receipts and cancel</button>}
       {error && <p className="error" role="alert">{error}</p>}
     </>
@@ -95,7 +104,8 @@ export default function Account() {
         <p className="mute">Signing in does not upload your calls. They stay in this browser.</p>
         <PlanBox plan={plan} />
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); forgetPlan(); location.reload(); }, "Could not sign out. Try again.")}>Sign out</button>
+        <div className="account-actions">
+        <button className="btn small" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); forgetPlan(); location.reload(); }, "Could not sign out. Try again.")}>Sign out</button>
         <button className="link" disabled={busy} onClick={() => {
           if (plan?.paid && !plan.ends) return setError("Cancel your subscription first, so you aren't charged after the account is gone.");
           if (!confirmDelete) return setConfirmDelete(true);
@@ -110,6 +120,7 @@ export default function Account() {
         }}>
           {confirmDelete ? "Tap again to delete your account for good" : "Delete my account"}
         </button>
+        </div>
       </div>
       </Page>
     );
@@ -171,7 +182,7 @@ export default function Account() {
             </>
           ) : (
             <>
-              <p className="tip">Not there? Look in spam. It comes from <b>auth@mail.myneon.app</b>.</p>
+              <p className="tip">Not there? Check your spam or junk folder and search for &quot;robocalltracker&quot;.</p>
               <div className="row">
                 <button type="button" className="link" disabled={busy} onClick={() => { setResent(false); setCode(""); void run(async () => { await sendCode(); setResent(true); }, "Could not send the code. Wait a minute and try again."); }}>Send a new code</button>
                 <button type="button" className="link" onClick={() => { reset(); setError(""); }}>Change email</button>
