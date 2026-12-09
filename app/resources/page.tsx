@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cta, Shell } from "@/components/Article";
+import { Art, Cta, Shell } from "@/components/Article";
 import { GROUPS, guideBySlug, guidePath } from "@/lib/guides";
 
 const title = "Robocall Resources: Save Evidence and Prepare Reports";
@@ -21,6 +21,7 @@ export default function Resources() {
       title="Unwanted call resources"
       lead="Start with the call you have. These guides help you save the details, understand the limits of caller information and prepare a record another person can review."
     >
+      <Art file="resources-hub.webp" alt="Guides for saving and reporting unwanted calls" />
       {GROUPS.map(([heading, slugs]) => (
         <section key={heading}>
           <h2>{heading}</h2>

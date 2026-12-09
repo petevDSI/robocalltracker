@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Cta, JsonLd, Shell } from "@/components/Article";
+import { Art, Cta, JsonLd, Shell } from "@/components/Article";
 import { PUBLISHED, SITE, day } from "@/lib/articles";
 import { GUIDES, guideBySlug, guidePath } from "@/lib/guides";
 
@@ -34,6 +34,7 @@ export default async function Guide({ params }: Props) {
       lead={g.lead}
     >
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: PUBLISHED, dateModified: g.checked, author: org, publisher: org, mainEntityOfPage: SITE + guidePath(g) }} />
+      <Art file={`${g.slug}.webp`} alt={g.title} />
       <article className="art-prose" dangerouslySetInnerHTML={{ __html: g.html }} />
       <Cta />
       <h2>More guides</h2>
