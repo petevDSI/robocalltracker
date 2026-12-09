@@ -36,7 +36,9 @@ export default function About() {
             <span className="mute">We reply within 1 business day.</span>
           </div>
           <h2 id="who">Who made this</h2>
-          <p className="mute">RoboCall Tracker is made by Pete Volk, an independent maker. It is a personal project, not a law firm and not connected to any law firm, carrier or government agency.</p>
+          <p className="mute">I&rsquo;m Pete Volk. Spam calls hit my phone every day, from 7 in the morning until 10 at night. I got fed up and decided to do something about it, and my anger at the spammers turned into this app. I built it to help other people take action too.</p>
+          <p className="mute">The free tools cover keeping your evidence in order. The paid plan covers the computing cost of the AI that reads your voicemails and screenshots and of the carrier lookups, so you can see where a call came from.</p>
+          <p className="mute">RoboCall Tracker is an independent project. It is not a law firm and is not connected to any law firm, carrier or government agency.</p>
           <h2 id="press">Press and media</h2>
           <p className="mute">Writing about unwanted calls? Email <a href="mailto:support@robocalltracker.com?subject=Press">support@robocalltracker.com</a> with &ldquo;Press&rdquo; in the subject. Quick facts:</p>
           <ul className="mute press">{PRESS_FACTS.map((f) => <li key={f}>{f}</li>)}</ul>
