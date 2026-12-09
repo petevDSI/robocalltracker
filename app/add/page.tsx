@@ -106,7 +106,7 @@ export default function Add() {
           </div>
           <span className="hero-ic"><Icon name="plus" /></span>
           <h1 className="calls-count">Add a call</h1>
-          <p className="rpt-when">Takes about a minute. Only the number and time are required.</p>
+          <p className="rpt-when">Takes about a minute. Only the number and time are required. Saved in this browser only; clearing browser data erases it.</p>
         </div>
       </header>
       <form ref={formRef} onSubmit={submit} className="rpt-col add">

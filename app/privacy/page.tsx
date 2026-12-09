@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Privacy policy · RoboCall Tracker" };
+export const metadata: Metadata = {
+  title: "Privacy policy · RoboCall Tracker",
+  description: "What RoboCall Tracker keeps on your device, what is sent out and when, and how to erase your records.",
+  alternates: { canonical: "/privacy" },
+};
 
 const SECTIONS: [string, string[]][] = [
   ["What stays on your device", [

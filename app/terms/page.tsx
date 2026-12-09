@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Page } from "@/components/ui";
 import { NOT_LEGAL } from "@/lib/notice";
 
-export const metadata: Metadata = { title: "Terms of Service · RoboCall Tracker" };
+export const metadata: Metadata = {
+  title: "Terms of Service · RoboCall Tracker",
+  description: "The terms for using RoboCall Tracker, including the free tracker and the paid plan.",
+  alternates: { canonical: "/terms" },
+};
 
 const SECTIONS: [string, string[]][] = [
   ["What this is", [

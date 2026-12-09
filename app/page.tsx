@@ -3,12 +3,27 @@ import { NOT_LEGAL } from "@/lib/notice";
 import AccountButton from "@/components/AccountButton";
 import { LOCKS, PAID_FEATURES, PRICE } from "@/lib/paid";
 import Logo from "@/components/Logo";
+import type { Metadata } from "next";
 import "./landing.css";
+
+export const metadata: Metadata = {
+  title: { absolute: "Free Robocall & Spam Call Log | RoboCall Tracker" },
+  description: "Log unwanted calls, keep original voicemails and screenshots, and prepare a complaint or attorney packet. Start free with no account.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Free Robocall & Spam Call Log | RoboCall Tracker",
+    description: "Log unwanted calls, keep original voicemails and screenshots, and prepare a complaint or attorney packet.",
+    url: "/",
+    siteName: "RoboCall Tracker",
+    type: "website",
+    images: [{ url: "/share-card.png", width: 1200, height: 630, alt: "Track robocalls. Report them." }],
+  },
+};
 
 const Start = () => (
   <>
     <Link className="go-btn" href="/calls">Start tracking free</Link>
-    <span className="trust">Free logging needs no account or card. Recordings are saved on your device.</span>
+    <span className="trust">Free logging needs no account or card. Records are saved in this browser only. Clearing browser data erases them, so download a copy often.</span>
   </>
 );
 
@@ -63,7 +78,7 @@ export default function Front() {
             <h1>Track robocalls. <span>Report them.</span></h1>
             <p>A free tracker for people in the U.S. who get unwanted sales calls. Save the proof, then report it to the government or take it to a lawyer.</p>
             <ul>
-              <li><b>Never lose the proof.</b> Voicemails and screenshots stay with each call.</li>
+              <li><b>Keep your call evidence together.</b> Voicemails and screenshots stay with each call, saved in this browser.</li>
               <li><b>See who keeps calling.</b> Repeat numbers stand out.</li>
               <li><b>File reports faster.</b> Each call&apos;s details are ready to copy.</li>
             </ul>

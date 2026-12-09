@@ -56,7 +56,7 @@ export default function Calls() {
             <b aria-hidden="true">›</b>
           </Link>
         )}
-        {data && !calls.length && <p className="rpt-fine calls-empty">Log your first call. Only the number and time are required.</p>}
+        {data && !calls.length && <p className="rpt-fine calls-empty">Log your first call. Only the number and time are required. Calls are saved in this browser only, and clearing browser data erases them, so download your list often.</p>}
         {calls.length > 1 && (
           <div className="calls-find">
             <input type="search" aria-label="Search calls" placeholder="Search number, company or pitch" value={query} onChange={(e) => setQuery(e.target.value)} />

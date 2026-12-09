@@ -3,7 +3,11 @@ import ShortLegal from "@/components/ShortLegal";
 import { Page } from "@/components/ui";
 import ContactForm from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact us · RoboCall Tracker" };
+export const metadata: Metadata = {
+  title: "Contact us · RoboCall Tracker",
+  description: "Questions about RoboCall Tracker, your saved calls or your plan? Quick answers and a contact form.",
+  alternates: { canonical: "/about" },
+};
 
 const ANSWERS: [string, string][] = [
   ["Do I need an account?", "No. Free tracking needs no account. Sign in only to subscribe or manage your plan."],
