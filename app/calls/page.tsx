@@ -47,7 +47,7 @@ export default function Calls() {
         </div>
       </header>
 
-      <main className="rpt-col calls">
+      <main id="content" tabIndex={-1} className="rpt-col calls">
         {error && <div className="note">{error}</div>}
         {data && !data.phone.dncProofId && (
           <Link className="calls-todo" href="/phone">

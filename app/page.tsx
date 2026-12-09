@@ -54,7 +54,7 @@ const STEPS = [
 const FAQ = [
   ["Will this stop the calls?", "No app can promise that. Reports give agencies and phone companies the details they use to trace and block callers, and your record shows what happened if a caller keeps going."],
   ["Will I get money?", "We can't promise any payment. Federal and state laws let people take action over some illegal calls, but not every call qualifies and collecting is not guaranteed. A lawyer can tell you what applies to you."],
-  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download a backup (free) from My phone often and keep your original voicemails."],
+  ["Where is my information kept?", "In the browser you use, on your own device. If you turn on automatic fill-in, the voicemail and screenshot are sent to be read. Carrier lookup is part of the paid plan. If you tap Look up carrier, that phone number is sent to Telnyx. Unless you turn it off, we also get a few facts about each new call for statistics: the caller's numbers, date and hour, type of voice and your state if you set it. Your records do not sync between devices yet, and clearing browser data erases it, so download a backup (free) from My phone often and keep your original voicemails."],
 ];
 
 export default function Front() {
@@ -73,7 +73,7 @@ export default function Front() {
             <AccountButton />
           </div>
         </header>
-        <div className="in lp-grid">
+        <div className="in lp-grid" id="content" tabIndex={-1}>
           <div>
             <h1>Track robocalls. <span>Report them.</span></h1>
             <p>A free tracker for people in the U.S. who get unwanted sales calls. Save the proof, then report it to the government or take it to a lawyer.</p>
@@ -171,7 +171,8 @@ export default function Front() {
 
       <footer className="in lp-foot">
         <Logo />
-        <p>RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment. <Link href="/articles">Articles</Link> · <Link href="/resources">Guides</Link> · <Link href="/faq">FAQ</Link> · <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link>{LOCKS && <> · <Link href="/terms">Terms of Service</Link></>}</p>
+        <p>RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment.</p>
+        <div className="lp-links"><Link href="/articles">Articles</Link><Link href="/resources">Guides</Link><Link href="/faq">FAQ</Link><Link href="/about">Contact and press</Link><Link href="/privacy">Privacy</Link>{LOCKS && <Link href="/terms">Terms of Service</Link>}</div>
       </footer>
     </div>
   );

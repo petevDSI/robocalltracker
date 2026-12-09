@@ -21,10 +21,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" />
       </head>
       <body>
+        <a className="skip" href="#content">Skip to content</a>
         {children}
         <footer className="wrap">
           RoboCall Tracker organizes your records. {NOT_LEGAL} We do not promise any payment.{" "}
-          <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms of Service</Link>
+          <Link href="/about">Contact and press</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms of Service</Link>
         </footer>
         <Nav />
         <PageViews />

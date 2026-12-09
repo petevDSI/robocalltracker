@@ -119,7 +119,7 @@ export default function Report() {
       </header>
 
       {call && (
-        <main className="rpt-col">
+        <main id="content" tabIndex={-1} className="rpt-col">
           <section>
             <h2><i>1</i>Copy the details</h2>
             <dl className="rpt-rows">

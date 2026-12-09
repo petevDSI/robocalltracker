@@ -6,6 +6,9 @@ const headers = [
 export default {
   // "1" everywhere except the live site. Test copies show the paid locks and a pretend-paid switch.
   env: { NEXT_PUBLIC_TEST_COPY: process.env.VERCEL_ENV === "production" ? "" : "1" },
+  async redirects() {
+    return [{ source: "/contact", destination: "/about", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers }];
   },

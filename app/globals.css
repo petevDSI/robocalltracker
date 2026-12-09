@@ -62,7 +62,7 @@ details.help[open] .q{background:var(--blue);color:var(--onblue)}details.help ol
 .eg-bar{background:var(--tint);border-radius:8px;padding:6px 8px}.eg-mark{outline:3px solid var(--cta);border-radius:8px;padding:4px 8px;align-self:flex-start;font-weight:600}.eg figcaption{font-size:13px;color:var(--mute);margin-top:6px}
 button.locked .icon,dialog.plan h2 .icon,a .icon.small{display:inline-block;width:1em;height:1em;vertical-align:-.12em}
 dialog.plan{margin:auto;border:0;border-radius:18px;padding:20px;max-width:min(90vw,380px);background:var(--card);color:var(--ink);text-align:left;font-weight:400}dialog.plan p{margin:10px 0}dialog.plan::backdrop{background:#0d1b45b3}dialog.plan .btn{display:block;text-align:center;text-decoration:none}
-.top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.account-btn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #ffffff59;border-radius:99px;padding:7px 14px;white-space:nowrap}.account-btn .icon{display:inline-block;width:1.1em;height:1.1em}
+.top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.account-btn{min-height:44px;box-sizing:border-box;margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #ffffff59;border-radius:99px;padding:7px 14px;white-space:nowrap}.account-btn .icon{display:inline-block;width:1.1em;height:1.1em}
 button:disabled{opacity:.5;cursor:default}
 .card h3.plan-h{margin-top:18px}.card button.btn:disabled{background:#e6e9f2;color:#59617d;opacity:1}
 
@@ -120,3 +120,8 @@ body:has(.lite)>footer{display:none}
 .card .btn.big,.cta-plan .btn.big{min-height:60px;font-size:19px;margin-top:12px;display:flex;align-items:center;justify-content:center}
 .btn.small{display:inline-block;width:auto;min-height:0;padding:8px 16px;font-size:14px;font-weight:600;background:transparent;color:var(--blue);border:1.5px solid var(--line);margin-top:0}
 .account-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* skip link: visible only when focused */
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:#0d1b45;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none;box-shadow:0 4px 16px #0006}.skip:focus{top:12px}
+#content:focus{outline:none}
+.contact .press{list-style:disc;padding-left:20px;margin:0 0 10px}.contact .press li{margin:6px 0}

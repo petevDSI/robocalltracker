@@ -34,7 +34,7 @@ export function Page({ title, sub, back, head, children }: { title: React.ReactN
           {head}
         </div>
       </header>
-      <main className="wrap page">{children}</main>
+      <main id="content" tabIndex={-1} className="wrap page">{children}</main>
     </>
   );
 }

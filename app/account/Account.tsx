@@ -126,7 +126,7 @@ export default function Account() {
     );
 
   return (
-    <main className="signin">
+    <main id="content" tabIndex={-1} className="signin">
       <div className="signin-art">
         <p>Log the call.<br />Keep the proof.</p>
         <div className="brackets">

@@ -23,7 +23,7 @@ export default function Shell({ title, sub, back, icon, children }: { icon?: Ico
           {sub && <p className="rpt-when">{sub}</p>}
         </div>
       </header>
-      <main className="rpt-col add"><section>{children}</section></main>
+      <main id="content" tabIndex={-1} className="rpt-col add"><section>{children}</section></main>
     </div>
   );
 }

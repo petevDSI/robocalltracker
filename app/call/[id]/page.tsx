@@ -107,7 +107,7 @@ export default function CallDetail() {
         )}
       </Hero>
 
-      <main className="rpt-col">
+      <main id="content" tabIndex={-1} className="rpt-col">
         {flags.length > 0 && <ul className="call-flags">{flags.map((w) => <li key={w}>{w}</li>)}</ul>}
 
         <section>

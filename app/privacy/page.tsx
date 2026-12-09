@@ -15,7 +15,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["Reading files and looking up numbers", [
     "If you turn on automatic fill-in, the voicemail and screenshots you attach are sent through Vercel to OpenAI and Google to be read. This app does not keep a copy.",
-    "If you tap Look up carrier, that phone number is sent to Telnyx.",
+    "Carrier lookup is part of the paid plan. If you tap Look up carrier, that phone number is sent to Telnyx.",
   ]],
   ["Call statistics", [
     "Unless you turn this off, each new call you save sends us: the caller's number and callback number, the date and hour, the type of voice, and your state if you set it.",

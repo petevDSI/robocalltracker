@@ -74,7 +74,7 @@ export default function Packet() {
         </div>
       </header>
 
-      <main className="rpt-col">
+      <main id="content" tabIndex={-1} className="rpt-col">
         {error && <div className="note">{error}</div>}
         {data && !data.phone.dncProofId && (
           <Link className="calls-todo" href="/phone"><Icon name="shield" /><span>Do Not Call proof is missing. You can still download.</span><b aria-hidden="true">›</b></Link>

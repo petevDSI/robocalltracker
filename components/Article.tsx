@@ -51,12 +51,12 @@ export function Shell({ trail, title, lead, kicker, aside, children }: {
           {aside}
         </div>
       </div>
-      <main className="art-in">{children}</main>
+      <main id="content" tabIndex={-1} className="art-in">{children}</main>
       <footer className="art-in art-foot">
         <Logo />
         <p>
           General information, not legal advice. {NOT_LEGAL} We do not promise any payment.{" "}
-          <Link href="/about">Contact us</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms of Service</Link>
+          <Link href="/about">Contact and press</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms of Service</Link>
         </p>
       </footer>
     </div>
