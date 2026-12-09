@@ -1,0 +1,16 @@
+.rpt-hero.call-hero{padding-bottom:32px}
+.call-back{display:inline-block;margin-top:22px;color:#b9c2ea;font-weight:600;font-size:15px;text-decoration:none}
+.rpt-hero h1.call-number{font:600 clamp(36px,10vw,68px)/1.1 Poppins,system-ui,sans-serif;letter-spacing:-.025em;color:#fff;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.call-actions{margin:18px 0 0}.rpt-hero .call-actions .rpt-pill{background:#fff;color:#070f2b;padding:12px 24px;font-size:15px}
+.call-flags{list-style:none;margin:20px 0 0;padding:4px 16px;border-radius:14px;background:var(--amberbg);color:var(--amber);font-size:14px;font-weight:500}
+.call-flags li{padding:10px 0}.call-flags li+li{border-top:1px solid #85510033}
+.rpt section:first-of-type{padding-top:32px}
+.call-file{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.call-file .prints{height:32px}.call-file .rpt-fine{font-size:13px;margin:0}
+.call-quote{margin:12px 0;padding:0 0 0 16px;border-left:3px solid var(--blue)}
+.call-quote p{margin:0 0 6px;font-size:17px;line-height:1.65;white-space:pre-wrap;max-width:62ch}
+.call-quote cite{font-style:normal;font-size:13px;color:var(--mute)}
+.call-details{display:block;margin:8px 0 0}
+.call-details>div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.call-details dt{flex:none;max-width:50%}.call-details dd{overflow-wrap:anywhere;min-width:0}
+.rpt .rpt-more .card{box-shadow:none;border:1px solid var(--line)}
+.call-delete{margin-top:24px}

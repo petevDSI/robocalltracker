@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AccountButton from "@/components/AccountButton";
 import Logo from "@/components/Logo";
 import { Locked, usePaid } from "@/components/Paid";
@@ -44,6 +44,8 @@ export default function Report() {
   const [picked, setPicked] = useState("");
   const [sentTo, setSentTo] = useState("FTC");
   const [message, setMessage] = useState("");
+  // "Report this call" on a call's page arrives as /report?call=<id>.
+  useEffect(() => setPicked(new URLSearchParams(location.search).get("call") ?? ""), []);
   const call = data?.calls.find((c) => c.id === picked) ?? data?.calls[0];
 
   async function record(e: React.FormEvent<HTMLFormElement>) {
