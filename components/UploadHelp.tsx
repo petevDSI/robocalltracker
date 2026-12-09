@@ -1,4 +1,4 @@
-/** "?" help under an upload box. The pictures are drawn examples with made-up 555 numbers. */
+/** "?" help under an upload box. The pictures are drawn examples with 555 numbers. */
 function Phone({ caption, children }: { caption: string; children: React.ReactNode }) {
   return (
     <figure className="eg">
