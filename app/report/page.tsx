@@ -1,15 +1,50 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import { CopyButton, Page, Task, useData } from "@/components/ui";
-import { dateOnly } from "@/lib/format";
-import { AGENCIES, CARRIERS } from "@/lib/links";
-import { summary } from "@/lib/report";
-import { saveFiling } from "@/lib/store";
+import AccountButton from "@/components/AccountButton";
+import Logo from "@/components/Logo";
+import { Locked, usePaid } from "@/components/Paid";
+import { useData } from "@/components/ui";
+import { fccLink } from "@/lib/fcc";
+import { dateOnly, full, localNow, time } from "@/lib/format";
+import { AGENCIES, CARRIERS, FCC_FORM, FTC_FRAUD } from "@/lib/links";
+import { facts, summary } from "@/lib/report";
+import { saveCall, saveFiling } from "@/lib/store";
+import "./report.css";
+
+function Copy({ text, label = "Copy", what }: { text: string; label?: string; what: string }) {
+  const [state, setState] = useState("");
+  return (
+    <button
+      type="button"
+      className="rpt-pill"
+      aria-label={state || `${label} ${what}`}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setState("Copied");
+        } catch {
+          setState("Copy blocked");
+        }
+        setTimeout(() => setState(""), 2000);
+      }}
+    >
+      {state || label}
+    </button>
+  );
+}
+
+const Out = ({ href, children = "Open" }: { href: string; children?: React.ReactNode }) => (
+  <a className="rpt-pill solid" href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+);
 
 export default function Report() {
   const { data, error, reload } = useData();
+  const paid = usePaid();
+  const [picked, setPicked] = useState("");
+  const [sentTo, setSentTo] = useState("FTC");
   const [message, setMessage] = useState("");
-  const text = data ? summary(data.calls, data.files, data.filings, data.phone, data.managers) : "";
+  const call = data?.calls.find((c) => c.id === picked) ?? data?.calls[0];
 
   async function record(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -19,34 +54,138 @@ export default function Report() {
     const where = get("where") + (get("carrier") ? ` (${get("carrier")})` : "");
     await saveFiling({ id: crypto.randomUUID(), where, ref: get("ref"), date: get("date") });
     form.reset();
-    setMessage("Record saved.");
+    setSentTo("FTC");
+    setMessage("Saved.");
     await reload();
   }
 
+  const note = call?.notes.at(-1)?.text;
+  const details: [string, string][] = call
+    ? ([
+        ["Number that called", call.shown],
+        ["Date", dateOnly(call.when.slice(0, 10))],
+        ["Time", time(call.when)],
+        ["Callback number", call.callback],
+        ["Your number", data!.phone.number],
+        ["What they said", note ?? ""],
+      ] as [string, string][]).filter(([, v]) => v)
+    : [];
+
   return (
-    <Page title="Report these calls" sub="Copy your summary, paste it into an official form, then review and send it yourself.">
-      {error && <div className="note">{error}</div>}
-      <div className="cols">
-        <div className="card"><pre>{text}</pre><CopyButton text={text} label="Copy summary" /></div>
-        <div>
-          <h2>Where to send it</h2>
-          {AGENCIES.map(([u, n]) => <Task key={u} href={u} icon="msg" title={n} sub="Opens their website" />)}
-          <h2>What you&apos;ve filed</h2>
-          <div className="card">
-            {data?.filings.length ? data.filings.map((f) => <p key={f.id}><b>{f.where}</b><br /><span className="mute">{f.ref}, {dateOnly(f.date)}</span></p>) : <p className="mute">Nothing recorded yet.</p>}
-            <form onSubmit={record}>
-              <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where"><option>FTC</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
-              <div className="field"><label htmlFor="carrier">Carrier name, if a carrier</label><input id="carrier" name="carrier" maxLength={60} /></div>
-              <div className="field"><label htmlFor="ref">Confirmation or ticket number</label><input id="ref" name="ref" required maxLength={80} /></div>
-              <div className="field"><label htmlFor="date">Date sent</label><input id="date" name="date" type="date" required /></div>
-              <button className="btn">Save record</button>
-              {message && <p className="ok" role="status">{message}</p>}
-            </form>
+    <div className="rpt">
+      <header className="rpt-hero">
+        <div className="rpt-col">
+          <div className="top-row">
+            <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
+            <AccountButton />
           </div>
-          <h2>Carrier report pages</h2>
-          <div className="card">{CARRIERS.map(([n, u]) => <p key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></p>)}</div>
+          <h1>Report a call</h1>
+          {call ? (
+            <>
+              <p className="rpt-number">{call.shown}</p>
+              <p className="rpt-when">{full(call.when)}{call.pitch ? `, selling ${call.pitch}` : ""}</p>
+              {data!.calls.length > 1 && (
+                <label className="rpt-pick">
+                  <span>Choose another call</span>
+                  <select value={call.id} onChange={(e) => setPicked(e.target.value)}>
+                    {data!.calls.map((c) => <option key={c.id} value={c.id}>{full(c.when)}, {c.shown}</option>)}
+                  </select>
+                </label>
+              )}
+              {!call.timeConfirmed && (
+                <div className="rpt-check">
+                  <span>Check this date and time against your phone&apos;s call log.</span>
+                  <button type="button" onClick={async () => { await saveCall({ ...call, timeConfirmed: true }); await reload(); }}>They&apos;re right</button>
+                  <Link href={`/call/${call.id}`}>View call</Link>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="rpt-when">{error || (data ? "No calls saved yet." : "Loading…")}</p>
+          )}
+          {data && !call && <p><Link className="rpt-pill solid" href="/add">Add a call</Link></p>}
         </div>
-      </div>
-    </Page>
+      </header>
+
+      {call && (
+        <main className="rpt-col">
+          <section>
+            <h2><i>1</i>Copy the details</h2>
+            <dl className="rpt-rows">
+              {details.map(([label, value]) => (
+                <div key={label} className={label === "What they said" ? "long" : ""}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                  <Copy text={value} what={label.toLowerCase()} />
+                </div>
+              ))}
+            </dl>
+            {!data!.phone.number && <p className="rpt-fine"><Link href="/phone">Add your phone number</Link> so it&apos;s ready to copy too.</p>}
+          </section>
+
+          <section>
+            <h2><i>2</i>Send it</h2>
+            <p className="rpt-fine">You review and send every report yourself.</p>
+            <ul className="rpt-rows">
+              <li>
+                <div><b>Federal Trade Commission</b><span>DoNotCall.gov, for unwanted calls</span></div>
+                <Out href={AGENCIES[0][0]} />
+              </li>
+              <li>
+                <div>
+                  <b>Federal Communications Commission</b>
+                  <span>{paid ? "We fill in the call details. Add the date and your contact details. The FCC says your information will most likely be shared with the provider you select." : "Type it in yourself for free, or let us fill in the call details."}</span>
+                  {!paid && <span className="rpt-lock"><Locked feature="The filled-in FCC form" className="link">Fill it in for me</Locked></span>}
+                </div>
+                <Out href={paid ? fccLink(call, data!.phone.number, data!.managers) : FCC_FORM}>{paid ? "Open filled in" : "Open"}</Out>
+              </li>
+              <li>
+                <div><b>Your state attorney general</b><span>Pick your state</span></div>
+                <Out href={AGENCIES[2][0]} />
+              </li>
+              <li>
+                <div><b>FTC fraud report</b><span>If you lost money or know who called</span></div>
+                <Out href={FTC_FRAUD} />
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2><i>3</i>Save your confirmation</h2>
+            {data!.filings.length > 0 && (
+              <ul className="rpt-rows">
+                {data!.filings.map((f) => <li key={f.id}><div><b>{f.where}</b><span>{[f.ref, dateOnly(f.date)].filter(Boolean).join(", ")}</span></div></li>)}
+              </ul>
+            )}
+            <details className="rpt-more">
+              <summary>Add a report you sent</summary>
+              <form onSubmit={record}>
+                <div className="field"><label htmlFor="where">Sent to</label><select id="where" name="where" value={sentTo} onChange={(e) => setSentTo(e.target.value)}><option>FTC</option><option>FCC</option><option>State Attorney General</option><option>Carrier abuse report</option></select></div>
+                {sentTo === "Carrier abuse report" && <div className="field"><label htmlFor="carrier">Carrier name</label><input id="carrier" name="carrier" maxLength={60} /></div>}
+                <div className="field"><label htmlFor="ref">Confirmation number, if you got one</label><input id="ref" name="ref" maxLength={80} /></div>
+                <div className="field"><label htmlFor="date">Date sent</label><input id="date" name="date" type="date" required defaultValue={localNow().slice(0, 10)} /></div>
+                <button className="btn">Save</button>
+              </form>
+            </details>
+            {message && <p className="ok" role="status">{message}</p>}
+          </section>
+
+          <section className="rpt-extra">
+            <details className="rpt-more">
+              <summary>Full summary of all calls</summary>
+              <p className="rpt-fine">For a lawyer or your attorney general.</p>
+              <pre>{summary(data!.calls, data!.files, data!.filings, data!.phone, data!.managers)}</pre>
+              <Copy text={summary(data!.calls, data!.files, data!.filings, data!.phone, data!.managers)} label="Copy" what="full summary" />
+            </details>
+            <details className="rpt-more">
+              <summary>Report to a phone carrier</summary>
+              <p className="rpt-fine">Copy the facts for the call above, then paste them into the carrier&apos;s own form.</p>
+              <Copy text={facts(call, data!.phone, data!.managers)} label="Copy facts" what="for a carrier report" />
+              <ul className="rpt-carriers">{CARRIERS.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></li>)}</ul>
+            </details>
+          </section>
+        </main>
+      )}
+    </div>
   );
 }

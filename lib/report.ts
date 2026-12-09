@@ -17,28 +17,38 @@ export function summary(calls: Call[], files: EvidenceFile[], filings: Filing[],
         return parts.length ? `- ${full(c.when)} (${c.timeZone}): ${parts.join("; ")}` : "";
       })
       .filter(Boolean)
-      .join("\n") || "- Nothing recorded";
+      .join("\n");
 
-  return `1. CALL TRAIL
-Phone called: ${phone.number || "Not entered"}, ${phone.lineType}, carrier ${phone.carrier || "not entered"}
-${each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed"])}
+  const called = [phone.number, phone.lineType, phone.carrier && `carrier ${phone.carrier}`].filter(Boolean).join(", ");
+  const sections: [string, Part[]][] = [
+    ["CALL TRAIL", [
+      `Phone called: ${called}`,
+      each((c) => [`from ${c.shown}`, c.cnam && `caller ID name ${c.cnam}`, c.callback && `callback ${c.callback}`, c.duration && `length ${c.duration}`, !c.timeConfirmed && "date and time not confirmed"]),
+    ]],
+    ["RECORDINGS AND CALL MECHANICS", [
+      each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said${c.notes[c.notes.length - 1].source ? " (machine transcript)" : ""}: "${c.notes[c.notes.length - 1].text}"`]),
+    ]],
+    ["WHO MAY BE BEHIND IT", [
+      each((c) => [c.company && `${c.company} (${nameLabel(c)})`, c.pitch && `selling ${c.pitch}`, c.web && `website or code ${c.web}`, ...managerLines(c, managers)]),
+    ]],
+    ["CONSENT AND STOP REQUESTS", [
+      [phone.dncDate && `On Do Not Call since: ${dateOnly(phone.dncDate)}.`, `Permission given: ${phone.consent}.`].filter(Boolean).join(" "),
+      each((c) => {
+        const n = daysAfterStop(c, calls);
+        return [c.askedStop && `asked them to stop${c.stopMethod ? ` (${c.stopMethod.toLowerCase()})` : ""}`, n !== null && `call came ${n} day(s) after a stop request`];
+      }),
+    ]],
+    ["HARM AND FILINGS", [
+      each((c) => [c.askedFor.length > 0 && `asked for ${list(c.askedFor)}`, c.money !== "No" && c.money, list(c.disruption), isOffHours(c.when) && "outside 8 AM to 9 PM"]),
+      filings.map((f) => `- Filed: ${[f.where, f.ref, dateOnly(f.date)].filter(Boolean).join(", ")}`).join("\n"),
+    ]],
+  ];
 
-2. RECORDINGS AND CALL MECHANICS
-${each((c) => [`${c.outcome}, ${c.voice.toLowerCase()}`, names(c) && `files ${names(c)}`, list(c.signs), c.notes.length > 0 && `said${c.notes[c.notes.length - 1].source ? " (machine transcript)" : ""}: "${c.notes[c.notes.length - 1].text}"`])}
-
-3. WHO MAY BE BEHIND IT
-${each((c) => [c.company && `${c.company} (${nameLabel(c)})`, c.pitch && `selling ${c.pitch}`, c.web && `website or code ${c.web}`, ...managerLines(c, managers)])}
-
-4. CONSENT AND STOP REQUESTS
-On Do Not Call since: ${dateOnly(phone.dncDate)}. Permission given: ${phone.consent}.
-${each((c) => {
-    const n = daysAfterStop(c, calls);
-    return [c.askedStop && `asked them to stop${c.stopMethod ? ` (${c.stopMethod.toLowerCase()})` : ""}`, n !== null && `call came ${n} day(s) after a stop request`];
-  })}
-
-5. HARM AND FILINGS
-${each((c) => [c.askedFor.length > 0 && `asked for ${list(c.askedFor)}`, c.money !== "No" && c.money, list(c.disruption), isOffHours(c.when) && "outside 8 AM to 9 PM"])}
-${filings.map((f) => `- Filed: ${f.where}, ${f.ref}, ${dateOnly(f.date)}`).join("\n") || "- No filings recorded"}`;
+  return sections
+    .map(([title, lines]) => [title, lines.filter(Boolean).join("\n")])
+    .filter(([, body]) => body)
+    .map(([title, body], i) => `${i + 1}. ${title}\n${body}`)
+    .join("\n\n");
 }
 
 export const facts = (c: Call, phone: Phone, managers: Managers = {}) =>

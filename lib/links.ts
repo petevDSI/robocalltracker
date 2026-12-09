@@ -1,7 +1,9 @@
 export const FCC_FORM = "https://consumercomplaints.fcc.gov/hc/en-us/requests/new?ticket_form_id=39744";
 
+export const FTC_FRAUD = "https://reportfraud.ftc.gov/";
+
 export const AGENCIES: [string, string][] = [
-  ["https://reportfraud.ftc.gov/", "Federal Trade Commission"],
+  ["https://www.donotcall.gov/report.html", "Federal Trade Commission"],
   [FCC_FORM, "Federal Communications Commission"],
   ["https://www.usa.gov/state-attorney-general", "Your state attorney general (pick your state)"],
 ];
