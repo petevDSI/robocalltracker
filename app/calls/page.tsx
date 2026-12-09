@@ -12,12 +12,15 @@ export default function Calls() {
   return (
     <Page
       title="Your call record"
-      sub={data?.phone.number ? <>Protecting <span className="num">{data.phone.number}</span></> : "Saved on this device only."}
+      sub={data?.phone.number ? <>Protecting <span className="num">{data.phone.number}</span></> : undefined}
       head={
+        <>
+        <p>Calls are saved in this browser, whether or not you&apos;re signed in.</p>
         <div className="stats">
           <div className="stat"><b>{calls.length}</b><small>calls logged</small></div>
           <div className="stat"><b>{withRecording}</b><small>with the recording</small></div>
         </div>
+        </>
       }
     >
       {error && <div className="note">{error}</div>}

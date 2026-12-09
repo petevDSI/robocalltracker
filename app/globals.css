@@ -99,3 +99,4 @@ body:has(.lite)>footer{display:none}
 .brackets{position:relative;padding:20px;max-width:520px;
 --c:linear-gradient(#0ABFDC,#0ABFDC);background:var(--c) 0 0/44px 5px,var(--c) 0 0/5px 44px,var(--c) 100% 0/44px 5px,var(--c) 100% 0/5px 44px,var(--c) 0 100%/44px 5px,var(--c) 0 100%/5px 44px,var(--c) 100% 100%/44px 5px,var(--c) 100% 100%/5px 44px;background-repeat:no-repeat}
 .brackets img{display:block;width:100%;height:auto;background:#fff;border-radius:10px;padding:16px;box-sizing:border-box}
+@media (max-width:400px){.account-btn .icon,.lp .lp-bar .account-btn .icon{display:none}}

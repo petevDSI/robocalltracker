@@ -6,10 +6,10 @@ import ContactForm from "./ContactForm";
 export const metadata: Metadata = { title: "Contact us · RoboCall Tracker" };
 
 const ANSWERS: [string, string][] = [
-  ["How do I cancel?", "Open Account, then Card, receipts and cancel."],
+  ["How do I cancel?", "Tap the button at the top right to open your account, then Card, receipts and cancel."],
   ["Where are my calls saved?", "In this browser, on this device. Signing in does not upload them."],
   ["Do I have a case?", "We can't say. We are not lawyers. The evidence packet is there to hand to one."],
-  ["How do I delete my account?", "Open Account, then Delete my account. Cancel a paid plan first."],
+  ["How do I delete my account?", "Tap the button at the top right to open your account, then Delete my account. Cancel a paid plan first."],
 ];
 
 export default function About() {

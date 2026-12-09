@@ -44,4 +44,4 @@
 @media (prefers-color-scheme:dark){.lp-foot .logo{color:#fff}.lp-foot .logo em{color:#0ABFDC}}
 @media (max-width:420px){.lp .lp-bar .logo{font-size:15px;gap:8px}.lp .lp-bar .logo svg{width:30px;height:30px}.lp .lp-bar .open{font-size:13px;padding:8px 12px}}
 @media (max-width:359px){.lp .lp-bar .open{display:none}}
-@media (max-width:520px){.lp .lp-bar .account-btn span{display:none}.lp .lp-bar .account-btn{padding:8px}.lp .lp-bar div{gap:10px}}
+@media (max-width:520px){.lp .lp-bar .account-btn{padding:7px 10px;font-size:13px}.lp .lp-bar{flex-wrap:wrap;height:auto;row-gap:10px;padding-top:12px;padding-bottom:12px}.lp .lp-bar div{gap:8px;margin-left:auto}}

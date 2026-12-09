@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   const origin = sameOrigin(request);
   if (!LOCKS || !origin) return Response.json({ error: "Not allowed." }, { status: 403 });
   const email = await signedInEmail();
-  if (!email) return Response.json({ error: "Sign in first. Tap Account at the top right." }, { status: 401 });
+  if (!email) return Response.json({ error: "Sign in first. Tap Sign in at the top right." }, { status: 401 });
   const body = await request.json().catch(() => null);
   if (body?.agreed !== true || (body.interval !== "month" && body.interval !== "year"))
     return Response.json({ error: "Tick the box to agree before continuing." }, { status: 400 });

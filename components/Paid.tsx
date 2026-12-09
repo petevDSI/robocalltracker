@@ -9,7 +9,8 @@ export type Status = Plan & { on?: boolean; signedIn?: boolean; customer?: boole
 
 let cached: Promise<Status> | undefined;
 /** Call after signing in or out, so the next page asks again. */
-export const forgetPlan = () => { cached = undefined; };
+export const forgetPlan = () => { cached = undefined; window.dispatchEvent(new Event(CHANGED)); };
+const CHANGED = "rct-plan-changed";
 
 const ask = (): Promise<Status> =>
   (cached ??= fetch("/api/billing/status", { cache: "no-store" })
@@ -20,7 +21,13 @@ const ask = (): Promise<Status> =>
 /** Undefined while checking. */
 export function usePlan(): Status | undefined {
   const [status, setStatus] = useState<Status | undefined>(LOCKS ? undefined : { paid: true, packet: true });
-  useEffect(() => { if (LOCKS) void ask().then(setStatus); }, []);
+  useEffect(() => {
+    if (!LOCKS) return;
+    const check = () => void ask().then(setStatus);
+    check();
+    window.addEventListener(CHANGED, check);
+    return () => window.removeEventListener(CHANGED, check);
+  }, []);
   return status;
 }
 
