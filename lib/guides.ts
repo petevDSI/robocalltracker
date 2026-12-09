@@ -9,5 +9,6 @@ export const guidePath = (g: { slug: string }) => `/resources/${g.slug}`;
 export const GROUPS: [string, string[]][] = [
   ["Save the evidence", ["robocall-evidence-checklist", "save-iphone-voicemail", "save-android-voicemail", "spam-call-screenshots", "calls-after-stop-request"]],
   ["Understand the information", ["caller-id-spoofing", "phone-carrier-lookup", "do-not-call-registry-guide"]],
+  ["Choose a tool", ["best-free-robocall-tracker"]],
   ["Prepare your next step", ["report-robocalls-ftc-fcc-state-carrier", "sample-robocall-evidence-packet", "robocall-lawyer-consultation"]],
 ];
