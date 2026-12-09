@@ -1,7 +1,7 @@
 import { redact } from "./autofill";
 import { dateOnly } from "./format";
 import { FCC_FORM } from "./links";
-import { digits } from "./rules";
+import { digits, stopStatus } from "./rules";
 import { managerLines, type Managers } from "./tollfree";
 import type { Call } from "./types";
 
@@ -59,7 +59,7 @@ export function fccLink(call: Call, ownNumber: string, managers: Managers = {}):
       call.voice && call.voice !== "Not sure" && `Voice: ${call.voice}.`,
       company && `Company named on the call (not verified): ${company}.`,
       pitch && `Offer: ${pitch}.`,
-      call.askedStop && "I asked them to stop calling.",
+      stopStatus(call) === "yes" && `I asked them to stop calling${call.stopDate ? ` on ${dateOnly(call.stopDate.slice(0, 10))}` : ""}.`,
       ...managerLines({ ...call, shown, callback }, managers),
     ]
       .filter(Boolean)

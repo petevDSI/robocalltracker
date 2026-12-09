@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AGENCIES } from "./links";
-import { summary } from "./report";
+import { callRows, summary } from "./report";
 import { EMPTY_PHONE, type Call } from "./types";
 
 const call: Call = {
@@ -22,6 +22,30 @@ describe("summary", () => {
     expect(text).toContain("On Do Not Call since: January 2, 2026.");
     expect(text).toContain("selling loans");
     expect(text).toContain("- Filed: FTC, December 5, 2026");
+  });
+});
+
+describe("stop requests in the report", () => {
+  const sum = (o: Partial<Call>) => summary([{ ...call, ...o }], [], [], EMPTY_PHONE);
+  it("states a dated request with its method and recipient", () => {
+    const t = sum({ askedStop: true, stopStatus: "yes", stopDate: "2026-12-01T09:00", stopMethod: "Replied STOP", stopRecipient: "the text number" });
+    expect(t).toMatch(/asked them to stop \(replied stop, on Dec 1, 2026.*to the text number\)/);
+    expect(t).not.toContain("date not recorded");
+  });
+  it("says the date is missing rather than guessing", () => {
+    expect(sum({ askedStop: true, stopStatus: "yes" })).toContain("date not recorded");
+  });
+  it("keeps an unsure answer apart from No and from nothing entered", () => {
+    expect(sum({ stopStatus: "unsure" })).toContain("not sure whether a stop request was made");
+    expect(sum({ stopStatus: "no" })).toContain("did not ask them to stop");
+    expect(sum({})).not.toMatch(/stop them|ask them to stop|stop request was made/);
+  });
+  it("labels the spreadsheet column the same way", () => {
+    const rows = (o: Partial<Call>) => callRows([{ ...call, ...o }], [], EMPTY_PHONE);
+    const col = rows({})[0].indexOf("Asked to stop");
+    expect(rows({})[1][col]).toBe("Not recorded");
+    expect(rows({ stopStatus: "unsure" })[1][col]).toBe("Not sure");
+    expect(rows({ askedStop: true, stopStatus: "yes", stopDate: "2026-12-01T09:00" })[1][rows({})[0].indexOf("Stop request date")]).toBe("2026-12-01 09:00");
   });
 });
 

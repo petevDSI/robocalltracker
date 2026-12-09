@@ -1,3 +1,4 @@
+import { full } from "./format";
 import type { Call, Phone } from "./types";
 
 export const digits = (n: string) => {
@@ -15,17 +16,31 @@ const dayNumber = (date: string) => Date.parse(date.slice(0, 10) + "T00:00:00Z")
 
 export const dncCovered = (dncDate: string, when: string) => !!dncDate && dayNumber(when) - dayNumber(dncDate) >= 31;
 
+export type StopStatus = "yes" | "no" | "unsure" | "unrecorded";
+
+/** Calls saved before the stop question had three answers only ever recorded Yes, so No there means nothing was entered. */
+export const stopStatus = (c: Call): StopStatus => c.stopStatus ?? (c.askedStop ? "yes" : "unrecorded");
+
+/** When the stop request was made. Without a date, the best we have is the call it was entered on. */
+export const stopAt = (c: Call) => c.stopDate || c.when;
+
+export const stopText = (c: Call): string => {
+  const s = stopStatus(c);
+  if (s === "yes") return c.stopDate ? `Yes, on ${full(c.stopDate)}` : "Yes, date not recorded";
+  if (s === "no") return "No";
+  if (s === "unsure") return "Not sure";
+  return "";
+};
+
+/** Short answer for spreadsheet cells. */
+export const stopLabel = (c: Call) => ({ yes: "Yes", no: "No", unsure: "Not sure", unrecorded: "Not recorded" })[stopStatus(c)];
+
 export const daysAfterStop = (c: Call, all: Call[]): number | null => {
+  const same = (x: Call) => digits(x.shown) === digits(c.shown) || (!!c.callback && digits(x.callback) === digits(c.callback));
   const earlier = all
-    .filter(
-      (x) =>
-        x.id !== c.id &&
-        x.askedStop &&
-        x.when < c.when &&
-        (digits(x.shown) === digits(c.shown) || (!!c.callback && digits(x.callback) === digits(c.callback))),
-    )
-    .sort((a, b) => a.when.localeCompare(b.when))[0];
-  return earlier ? dayNumber(c.when) - dayNumber(earlier.when) : null;
+    .filter((x) => stopStatus(x) === "yes" && stopAt(x) < c.when && (x.id === c.id ? !!x.stopDate : same(x)))
+    .sort((a, b) => stopAt(a).localeCompare(stopAt(b)))[0];
+  return earlier ? dayNumber(c.when) - dayNumber(stopAt(earlier)) : null;
 };
 
 export const sameCallbackCount = (c: Call, all: Call[]) =>

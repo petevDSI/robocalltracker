@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysAfterStop, digits, dncCovered, findSensitiveNumber, isOffHours, sameCallbackCount, warnings } from "./rules";
+import { daysAfterStop, digits, dncCovered, findSensitiveNumber, isOffHours, sameCallbackCount, stopStatus, stopText, warnings } from "./rules";
 import { EMPTY_PHONE, type Call } from "./types";
 
 const call = (o: Partial<Call>): Call => ({
@@ -31,6 +31,28 @@ describe("call rules", () => {
     expect(daysAfterStop(later, [first, later, other])).toBe(3);
     expect(daysAfterStop(other, [first, later, other])).toBeNull();
     expect(daysAfterStop(first, [first, later])).toBeNull();
+  });
+  it("tells a dated stop request from a memory and from no information", () => {
+    expect(stopStatus(call({ askedStop: false }))).toBe("unrecorded");
+    expect(stopStatus(call({ askedStop: true }))).toBe("yes");
+    expect(stopStatus(call({ stopStatus: "no" }))).toBe("no");
+    expect(stopStatus(call({ stopStatus: "unsure" }))).toBe("unsure");
+    expect(stopText(call({ askedStop: true, stopStatus: "yes", stopDate: "2026-12-01T09:00", stopMethod: "Replied STOP" }))).toMatch(/Yes.*Dec 1, 2026/);
+    expect(stopText(call({ askedStop: true, stopStatus: "yes" }))).toContain("date not recorded");
+    expect(stopText(call({ stopStatus: "unsure" }))).toBe("Not sure");
+    expect(stopText(call({}))).toBe("");
+  });
+  it("counts from the date of the stop request, not the call it was entered on", () => {
+    const first = call({ id: "1", when: "2026-12-05T09:00", askedStop: true, stopStatus: "yes", stopDate: "2026-12-01T09:00" });
+    const later = call({ id: "2", when: "2026-12-04T08:00" });
+    expect(daysAfterStop(later, [first, later])).toBe(3);
+    expect(daysAfterStop(first, [first, later])).toBe(4);
+  });
+  it("ignores a stop request that is unsure, denied or dated after the call", () => {
+    const unsure = call({ id: "1", when: "2026-12-01T09:00", stopStatus: "unsure" });
+    const after = call({ id: "2", when: "2026-12-01T09:00", askedStop: true, stopStatus: "yes", stopDate: "2026-12-06T09:00" });
+    const later = call({ id: "3", when: "2026-12-04T08:00" });
+    expect(daysAfterStop(later, [unsure, after, later])).toBeNull();
   });
   it("groups calls that share a callback number", () => {
     const a = call({ id: "1", callback: "833-555-0147" });

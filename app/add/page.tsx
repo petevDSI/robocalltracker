@@ -51,8 +51,9 @@ export default function Add() {
     const form = new FormData(e.currentTarget);
     const get = (k: string) => String(form.get(k) ?? "").trim();
     const all = (k: string) => form.getAll(k).map(String);
-    const free = ["shown", "callback", "cnam", "duration", "company", "pitch", "web", "said"].map(get).join("\n");
+    const free = ["shown", "callback", "cnam", "duration", "company", "pitch", "web", "said", "stopRecipient"].map(get).join("\n");
     if (findSensitiveNumber(free)) return setError("Something looks like a card or Social Security number. Remove it; record only the type under Harm.");
+    if (get("askedStop") === "Yes" && get("stopDate") > localNow()) return setError("The date you asked them to stop is in the future. Check it.");
     setBusy(true);
     setError("");
     try {
@@ -60,7 +61,10 @@ export default function Add() {
       for (const file of [...form.getAll("recording"), ...form.getAll("screenshot")]) {
         if (file instanceof File && file.size) fileIds.push((await addFile(file)).id);
       }
-      const askedStop = get("askedStop") === "Yes";
+      const answer = get("askedStop");
+      const askedStop = answer === "Yes";
+      const stopStatus = ({ Yes: "yes", No: "no", "Not sure": "unsure" } as const)[answer as "Yes" | "No" | "Not sure"];
+      const stopDate = askedStop ? get("stopDate") : "";
       const said = get("said");
       const call: Call = {
         id: crypto.randomUUID(),
@@ -75,6 +79,9 @@ export default function Add() {
         voice: get("voice"),
         askedStop,
         stopMethod: askedStop ? get("stopMethod") : "",
+        ...(stopStatus && { stopStatus }),
+        ...(stopDate && { stopDate }),
+        ...(askedStop && get("stopRecipient") && { stopRecipient: get("stopRecipient") }),
         signs: all("signs"),
         company: get("company"),
         nameSource: get("company") ? get("nameSource") : "",
@@ -132,7 +139,7 @@ export default function Add() {
           <label className="check"><input type="checkbox" name="confirmed" /> I checked this date and time against my phone&apos;s call log</label>
           <fieldset><legend>What happened?</legend><Chips name="outcome" options={["Voicemail", "Answered", "Missed call", "Blocked"]} defaultValue="Voicemail" /></fieldset>
           <fieldset><legend>Who was speaking?</legend><Chips name="voice" options={VOICES} defaultValue="Not sure" /></fieldset>
-          <fieldset><legend>Did you ask them to stop?</legend><Chips name="askedStop" options={["No", "Yes"]} defaultValue="No" /></fieldset>
+          <fieldset><legend>Did you ask them to stop?</legend><Chips name="askedStop" options={["Yes", "No", "Not sure"]} /><p className="mute">Leave blank if you would rather not say. If Yes, add the date under &quot;If you asked them to stop&quot; below.</p></fieldset>
           <div className="field"><label htmlFor="callback">Number they asked you to call back</label><input id="callback" name="callback" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Leave blank if none" /></div>
           <p className="rpt-fine">Time zone: {timeZone()}.</p>
         </section>
@@ -154,7 +161,10 @@ export default function Add() {
           </details>
           <details className="rpt-more">
             <summary>If you asked them to stop</summary>
-            <fieldset><legend>How?</legend><Chips name="stopMethod" options={["Pressed a key", "Told a live agent", "Replied STOP", "Other"]} defaultValue="Other" /></fieldset>
+            <div className="field"><label htmlFor="stopDate">When did you ask them to stop?</label><input id="stopDate" name="stopDate" type="datetime-local" /><p className="mute">On this call or earlier. Leave blank if you don&apos;t remember. A dated request is stronger than a remembered one.</p></div>
+            <fieldset><legend>How?</legend><Chips name="stopMethod" options={["Pressed a key", "Told a live agent", "Replied STOP", "Other"]} /></fieldset>
+            <div className="field"><label htmlFor="stopRecipient">Who or what number did you tell?</label><input id="stopRecipient" name="stopRecipient" maxLength={80} placeholder="Example: the agent, or the number I texted" /></div>
+            <p className="mute">Attach any proof, like a screenshot of the STOP text, with the files above.</p>
           </details>
           <details className="rpt-more">
             <summary>Harm</summary>

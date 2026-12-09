@@ -1,7 +1,7 @@
 import { describeLookup, type Lookup } from "./carrier";
 import { dateOnly, full } from "./format";
 import { describeManager, managerLines, type Managers } from "./tollfree";
-import { daysAfterStop, digits, isOffHours, nameLabel, warnings } from "./rules";
+import { daysAfterStop, digits, isOffHours, nameLabel, stopLabel, stopStatus, warnings } from "./rules";
 import type { Call, EvidenceFile, Filing, Phone } from "./types";
 
 const list = (a: string[]) => a.join(", ");
@@ -35,7 +35,19 @@ export function summary(calls: Call[], files: EvidenceFile[], filings: Filing[],
       [phone.dncDate && `On Do Not Call since: ${dateOnly(phone.dncDate)}.`, `Permission given: ${phone.consent}.`].filter(Boolean).join(" "),
       each((c) => {
         const n = daysAfterStop(c, calls);
-        return [c.askedStop && `asked them to stop${c.stopMethod ? ` (${c.stopMethod.toLowerCase()})` : ""}`, n !== null && `call came ${n} day(s) after a stop request`];
+        const s = stopStatus(c);
+        const asked = [
+          c.stopMethod && c.stopMethod.toLowerCase(),
+          c.stopDate && `on ${full(c.stopDate)}`,
+          c.stopRecipient && `to ${c.stopRecipient}`,
+          !c.stopDate && "date not recorded",
+        ].filter(Boolean);
+        return [
+          s === "yes" && `asked them to stop${asked.length ? ` (${asked.join(", ")})` : ""}`,
+          s === "no" && "did not ask them to stop",
+          s === "unsure" && "not sure whether a stop request was made",
+          n !== null && `call came ${n} day(s) after a stop request`,
+        ];
       }),
     ]],
     ["HARM AND FILINGS", [
@@ -64,11 +76,11 @@ export const csv = (rows: string[][]) =>
   rows.map((r) => r.map((v) => `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
 
 export function callRows(calls: Call[], files: EvidenceFile[], phone: Phone, lookups: Record<string, Lookup> = {}, managers: Managers = {}) {
-  const head = ["Date and time", "Time zone", "Time confirmed", "Number shown", "Callback", "Caller ID name", "Length", "What happened", "Speaker", "Asked to stop", "Stop method", "Dialer signs", "Company", "Name status", "Name source", "Pitch", "Website or code", "Asked for", "Money", "Disruption", "What was said (all versions)", "Files", "Flags", "Callback carrier lookup", "Number shown carrier lookup", "Callback toll-free manager", "Number shown toll-free manager"];
+  const head = ["Date and time", "Time zone", "Time confirmed", "Number shown", "Callback", "Caller ID name", "Length", "What happened", "Speaker", "Asked to stop", "Stop method", "Stop request date", "Stop request sent to", "Dialer signs", "Company", "Name status", "Name source", "Pitch", "Website or code", "Asked for", "Money", "Disruption", "What was said (all versions)", "Files", "Flags", "Callback carrier lookup", "Number shown carrier lookup", "Callback toll-free manager", "Number shown toll-free manager"];
   return [
     head,
     ...[...calls]
       .sort((a, b) => a.when.localeCompare(b.when))
-      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, c.askedStop ? "Yes" : "No", c.stopMethod, list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1}${n.source ? " machine transcript" : ""} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" "), describeLookup(lookups[digits(c.callback)]), describeLookup(lookups[digits(c.shown)]), describeManager(managers[digits(c.callback)]), describeManager(managers[digits(c.shown)])]),
+      .map((c) => [c.when.replace("T", " "), c.timeZone, c.timeConfirmed ? "Yes" : "No", c.shown, c.callback, c.cnam, c.duration, c.outcome, c.voice, stopLabel(c), c.stopMethod, c.stopDate ? c.stopDate.replace("T", " ") : "", c.stopRecipient ?? "", list(c.signs), c.company, nameLabel(c), c.nameSource, c.pitch, c.web, list(c.askedFor), c.money, list(c.disruption), c.notes.map((n, i) => `[v${i + 1}${n.source ? " machine transcript" : ""} ${n.at}] ${n.text}`).join(" | "), list(files.filter((f) => c.fileIds.includes(f.id)).map((f) => f.name)), warnings(c, calls, phone).join(" "), describeLookup(lookups[digits(c.callback)]), describeLookup(lookups[digits(c.shown)]), describeManager(managers[digits(c.callback)]), describeManager(managers[digits(c.shown)])]),
   ];
 }

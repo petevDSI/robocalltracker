@@ -21,8 +21,11 @@ export type Call = {
   duration: string;
   outcome: string;
   voice: string;
-  askedStop: boolean;
+  askedStop: boolean; // true only when the user answered Yes
   stopMethod: string;
+  stopStatus?: "yes" | "no" | "unsure"; // absent = never answered (older calls, bulk imports)
+  stopDate?: string; // when the stop request was made: YYYY-MM-DDTHH:mm, may be before this call
+  stopRecipient?: string; // who or what number it went to
   signs: string[];
   company: string;
   nameSource: string;
