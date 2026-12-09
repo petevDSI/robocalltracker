@@ -7,12 +7,12 @@ import type { Manager } from "@/lib/tollfree";
 import TollFreeManager from "./TollFreeManager";
 import { Locked, usePaid } from "./Paid";
 
-const link = ([name, url]: [string, string]) => (
-  <p><a href={url} target="_blank" rel="noopener noreferrer">Report to {name}</a></p>
+const link = ([name, url]: [string, string], filled?: string) => (
+  <p><a href={filled ?? url} target="_blank" rel="noopener noreferrer">Report to {name}{filled ? " (call details filled in)" : ""}</a></p>
 );
 
 /** One number. A saved result is reused, so the same number is not paid for twice. */
-export default function CarrierLookup({ title, note, number, saved, manager, onSaved }: { title: string; note: string; number: string; saved?: Lookup; manager?: Manager; onSaved: () => unknown }) {
+export default function CarrierLookup({ title, note, number, saved, manager, fccUrl, onSaved }: { title: string; note: string; number: string; saved?: Lookup; manager?: Manager; fccUrl?: string; onSaved: () => unknown }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const paid = usePaid();
@@ -41,12 +41,12 @@ export default function CarrierLookup({ title, note, number, saved, manager, onS
         <>
           <p>Toll-free number. The carrier is not available from a lookup, but you can record who manages it.</p>
           <TollFreeManager number={number} saved={manager} onSaved={onSaved} />
-          {link(FCC_PAGE)}
+          {link(FCC_PAGE, fccUrl)}
         </>
       ) : saved ? (
         <>
           <p>{describeLookup(saved)}</p>
-          {link(page ?? FCC_PAGE)}
+          {link(page ?? FCC_PAGE, page ? undefined : fccUrl)}
         </>
       ) : !paid ? (
         <Locked feature="Carrier lookup">Look up carrier</Locked>

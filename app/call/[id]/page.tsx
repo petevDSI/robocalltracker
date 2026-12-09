@@ -7,7 +7,9 @@ import AccountButton from "@/components/AccountButton";
 import CarrierLookup from "@/components/CarrierLookup";
 import FilePreview from "@/components/FilePreview";
 import Logo from "@/components/Logo";
+import { usePaid } from "@/components/Paid";
 import { CopyButton, useData } from "@/components/ui";
+import { fccLink } from "@/lib/fcc";
 import { full } from "@/lib/format";
 import { CARRIERS } from "@/lib/links";
 import { facts } from "@/lib/report";
@@ -53,6 +55,8 @@ export default function CallDetail() {
   const [message, setMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const call = data?.calls.find((c) => c.id === id);
+  const paid = usePaid();
+  const fccUrl = data && call && paid ? fccLink(call, data.phone.number, data.managers) : undefined;
 
   if (!data || !call)
     return (
@@ -145,8 +149,8 @@ export default function CallDetail() {
           <details className="rpt-more">
             <summary>Trace the carrier</summary>
             <p className="rpt-fine">A lookup shows who provides a number now, not who placed the call.</p>
-            {call.callback && <CarrierLookup key={`back-${call.id}`} title="Callback number" note="The line they want you to call. Usually the strongest lead, not proof this carrier placed the call." number={call.callback} saved={data.lookups[digits(call.callback)]} manager={data.managers[digits(call.callback)]} onSaved={reload} />}
-            {digits(call.shown) !== digits(call.callback) && <CarrierLookup key={`shown-${call.id}`} title="Number shown" note="Caller ID can be faked. Do not assume this carrier placed the call." number={call.shown} saved={data.lookups[digits(call.shown)]} manager={data.managers[digits(call.shown)]} onSaved={reload} />}
+            {call.callback && <CarrierLookup key={`back-${call.id}`} title="Callback number" note="The line they want you to call. Usually the strongest lead, not proof this carrier placed the call." number={call.callback} saved={data.lookups[digits(call.callback)]} manager={data.managers[digits(call.callback)]} fccUrl={fccUrl} onSaved={reload} />}
+            {digits(call.shown) !== digits(call.callback) && <CarrierLookup key={`shown-${call.id}`} title="Number shown" note="Caller ID can be faked. Do not assume this carrier placed the call." number={call.shown} saved={data.lookups[digits(call.shown)]} manager={data.managers[digits(call.shown)]} fccUrl={fccUrl} onSaved={reload} />}
             <p className="rpt-fine">Copy the facts, then paste them into the carrier&apos;s own form.</p>
             <CopyButton text={facts(call, data.phone, data.managers)} label="Copy facts for this report" />
             <ul className="rpt-carriers">{CARRIERS.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></li>)}</ul>
