@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: `${title} · RoboCall Tracker`,
   description,
   alternates: { canonical: "/articles" },
-  openGraph: { title, description, url: "/articles", siteName: "RoboCall Tracker", type: "website" },
+  openGraph: { title, description, url: "/articles", siteName: "RoboCall Tracker", type: "website", images: ["/share-card.png"] },
 };
 
 const FEATURED = [

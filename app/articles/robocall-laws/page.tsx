@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: `${title} · RoboCall Tracker`,
   description,
   alternates: { canonical: "/articles/robocall-laws" },
-  openGraph: { title, description, url: "/articles/robocall-laws", siteName: "RoboCall Tracker", type: "article" },
+  openGraph: { title, description, url: "/articles/robocall-laws", siteName: "RoboCall Tracker", type: "article", images: ["/share-card.png"] },
 };
 
 const FAQ = [

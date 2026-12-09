@@ -28,6 +28,7 @@ export default async function StatePage({ params }: Props) {
   const s = guide((await params).state);
   if (!s) notFound();
   const faq = questions(s);
+  const picture = s.abbr === "NC" ? "north-carolina.webp" : `region-${REGION[s.abbr]}.webp`;
   const org = { "@type": "Organization", name: "RoboCall Tracker", url: SITE };
   return (
     <Shell
@@ -39,10 +40,10 @@ export default async function StatePage({ params }: Props) {
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Article", headline: s.title, description: summary(s),
         datePublished: PUBLISHED, dateModified: s.checked, author: org, publisher: org, mainEntityOfPage: SITE + path(s),
-        about: { "@type": "State", name: s.name }, citation: s.sources.map((x) => x.url),
+        about: { "@type": "State", name: s.name }, image: `${SITE}/art/articles/${picture}`, citation: s.sources.map((x) => x.url),
       }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
-      <Art file={s.abbr === "NC" ? "north-carolina.webp" : `region-${REGION[s.abbr]}.webp`} alt={`Keeping a record of an unwanted call in ${s.name}`} />
+      <Art file={picture} alt={`Keeping a record of an unwanted call in ${s.name}`} />
 
       <div className="art-answer">
         <h2>{s.name} penalties at a glance</h2>
