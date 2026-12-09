@@ -27,7 +27,7 @@
 .lp-steps li{display:grid;gap:4px 24px;padding:20px 0;border-bottom:1px solid var(--line)}.lp-steps h3{font-size:20px;font-weight:700}.lp-steps p{margin:0;color:var(--mute)}.lp-steps em{font-style:normal;font-weight:600}
 .lp-dark{background:var(--deep);color:#fff}.lp-dark .lead{color:var(--soft)}
 .lp-three{display:grid;gap:28px}.lp-three h3{font-size:18px;font-weight:700;margin-bottom:6px;color:var(--gold)}.lp-three p{margin:0;color:var(--soft)}
-.lp-price{display:grid;gap:16px}.lp-price>div{background:var(--card);border-radius:20px;padding:24px;border:1px solid var(--line)}.lp-price h3{font-size:18px;font-weight:700}.lp-price b{display:block;font:800 34px Poppins,system-ui,sans-serif;margin:8px 0}.lp-price p{margin:0;color:var(--mute)}
+.lp-price{display:grid;gap:16px}.lp-price>div{background:var(--card);border-radius:20px;padding:24px;border:1px solid var(--line)}.lp-price h3{font-size:18px;font-weight:700}.lp-price b{display:block;font:800 34px Poppins,system-ui,sans-serif;margin:8px 0}.lp-price p{margin:0;color:var(--mute)}.lp-price ul{list-style:disc;margin:14px 0 0;padding-left:20px}.lp-price li{margin:4px 0}.lp-price .btn{margin-top:16px;font-size:17px;color:#fff}
 .lp-faq details{border-bottom:1px solid var(--line);padding:6px 0;max-width:760px}.lp-faq summary{color:var(--ink);font-size:17px}.lp-faq p{margin:0 0 12px;color:var(--mute)}
 .lp-welcome{background:var(--ink2);color:#fff;text-align:center}.lp section.lp-welcome h2{margin-left:auto;margin-right:auto}.lp-welcome p{color:var(--soft);margin:0 0 26px}
 .lp .lp-foot{padding:28px 0 calc(28px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute)}.lp-foot a{font-weight:600}
