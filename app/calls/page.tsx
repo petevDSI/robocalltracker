@@ -1,52 +1,97 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
+import AccountButton from "@/components/AccountButton";
 import Icon from "@/components/Icon";
-import { Page, Task, useData } from "@/components/ui";
-import { day, time } from "@/lib/format";
+import Logo from "@/components/Logo";
+import { useData } from "@/components/ui";
+import { filterCalls, type CallFilter } from "@/lib/callList";
+import { time } from "@/lib/format";
 import { nameLabel, sameCallbackCount } from "@/lib/rules";
+import "../report/report.css";
+import "./calls.css";
+
+const month = (when: string) => new Date(when).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+const shortDay = (when: string) => new Date(when).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export default function Calls() {
   const { data, error } = useData();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<CallFilter>("all");
   const calls = data?.calls ?? [];
-  const withRecording = data ? calls.filter((c) => data.files.some((f) => c.fileIds.includes(f.id) && f.type.startsWith("audio/"))).length : 0;
+  const recorded = new Set(data?.files.filter((f) => f.type.startsWith("audio/")).map((f) => f.id));
+  const withRecording = calls.filter((c) => c.fileIds.some((id) => recorded.has(id))).length;
+  const shown = filterCalls(calls, query, filter);
+  // Offer a filter only when it would narrow the list.
+  const filters = ([["all", "All"], ["check", "Check date"], ["repeat", "Repeat callers"]] as [CallFilter, string][])
+    .map(([key, label]) => [key, label, filterCalls(calls, "", key).length] as const)
+    .filter(([key, , n]) => key === "all" || (n > 0 && n < calls.length));
+
   return (
-    <Page
-      title="Your call record"
-      sub={data?.phone.number ? <>Protecting <span className="num">{data.phone.number}</span></> : undefined}
-      head={
-        <>
-        <p>Calls are saved in this browser, whether or not you&apos;re signed in.</p>
-        <div className="stats">
-          <div className="stat"><b>{calls.length}</b><small>calls logged</small></div>
-          <div className="stat"><b>{withRecording}</b><small>with the recording</small></div>
-        </div>
-        </>
-      }
-    >
-      {error && <div className="note">{error}</div>}
-      {data && !data.phone.dncProofId && <Task href="/phone" icon="shield" tone="warn" title="Add your Do Not Call proof" sub="A screenshot of the confirmation works" />}
-      {data && !calls.length && <Task href="/add" icon="plus" title="Log your first call" sub="Only the number and time are required" />}
-      {calls.map((c, i) => {
-        const heading = day(c.when);
-        const same = sameCallbackCount(c, calls);
-        return (
-          <div key={c.id}>
-            {(i === 0 || day(calls[i - 1].when) !== heading) && <div className="day">{heading}</div>}
-            <Link className="card task" href={`/call/${c.id}`}>
-              <span className="ic"><Icon name={c.fileIds.length ? "mic" : "phone"} /></span>
-              <div>
-                <b className="num">{c.shown}</b>
-                <span className="mute">{time(c.when)}, {c.voice.toLowerCase()}</span>
-                <div>
-                  {same > 0 && <span className="pill">Same callback as {same} other</span>}
-                  {c.company && <span className="pill warn">{nameLabel(c)}</span>}
-                </div>
-              </div>
-              <span className="go" aria-hidden="true">›</span>
-            </Link>
+    <div className="rpt">
+      <header className="rpt-hero">
+        <div className="rpt-col">
+          <div className="top-row">
+            <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
+            <AccountButton />
           </div>
-        );
-      })}
-    </Page>
+          <h1 className="calls-count">{data ? `${calls.length} ${calls.length === 1 ? "call" : "calls"}` : "Your calls"}</h1>
+          <p className="rpt-when">{withRecording ? `${withRecording} with a recording. ` : ""}Saved in this browser.</p>
+          {data && (
+            <p className="calls-actions">
+              <Link className="rpt-pill solid" href="/add">Add a call</Link>
+              {calls.length > 0 && <Link className="rpt-pill ghost" href="/report">Report a call</Link>}
+            </p>
+          )}
+        </div>
+      </header>
+
+      <main className="rpt-col calls">
+        {error && <div className="note">{error}</div>}
+        {data && !data.phone.dncProofId && (
+          <Link className="calls-todo" href="/phone">
+            <Icon name="shield" />
+            <span>Add your Do Not Call proof</span>
+            <b aria-hidden="true">›</b>
+          </Link>
+        )}
+        {data && !calls.length && <p className="rpt-fine calls-empty">Log your first call. Only the number and time are required.</p>}
+        {calls.length > 1 && (
+          <div className="calls-find">
+            <input type="search" aria-label="Search calls" placeholder="Search number, company or pitch" value={query} onChange={(e) => setQuery(e.target.value)} />
+            {filters.length > 1 && (
+              <div className="calls-filters" role="group" aria-label="Show">
+                {filters.map(([key, label, n]) => (
+                  <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span>{n}</span></button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {calls.length > 0 && !shown.length && <p className="rpt-fine calls-empty">No calls match. <button type="button" className="link" onClick={() => { setQuery(""); setFilter("all"); }}>Show all calls</button></p>}
+        {shown.map((c, i) => {
+          const heading = month(c.when);
+          const same = sameCallbackCount(c, calls);
+          const about = [c.company && `${c.company} (${nameLabel(c).toLowerCase()})`, c.pitch].filter(Boolean).join(", ") || `${c.outcome}, ${c.voice.toLowerCase()}`;
+          return (
+            <div key={c.id}>
+              {(i === 0 || month(shown[i - 1].when) !== heading) && <h2 className="calls-month">{heading}</h2>}
+              <Link className="calls-row" href={`/call/${c.id}`}>
+                <b className="num">{c.shown}</b>
+                <time dateTime={c.when}>{shortDay(c.when)}, {time(c.when)}</time>
+                <span className="calls-about">{about}</span>
+                {(c.fileIds.some((id) => recorded.has(id)) || same > 0 || !c.timeConfirmed) && (
+                  <span className="calls-tags">
+                    {c.fileIds.some((id) => recorded.has(id)) && <em><Icon name="mic" small />Recording</em>}
+                    {same > 0 && <em>Same callback as {same} {same === 1 ? "other" : "others"}</em>}
+                    {!c.timeConfirmed && <em className="warn">Check date</em>}
+                  </span>
+                )}
+              </Link>
+            </div>
+          );
+        })}
+      </main>
+    </div>
   );
 }
