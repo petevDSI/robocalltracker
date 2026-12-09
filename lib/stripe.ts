@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { keyAllowed, planFrom, type Plan, type Sub } from "./billing";
+import type { RenewSub } from "./renewal";
 import { TEST_COPY } from "./paid";
 
 // Server only. Stripe is the record of who has paid; this app keeps no copy.
@@ -69,3 +70,25 @@ export const portalUrl = async (customer: string, origin: string) =>
 
 export const saveCustomer = (customer: string, metadata: Record<string, string>) =>
   stripe("POST", `customers/${customer}`, Object.fromEntries(Object.entries(metadata).map(([k, v]) => [`metadata[${k}]`, v])));
+
+/** Active subscriptions with their customer email, for the renewal notices. Up to 500. */
+export async function activeSubscriptions(): Promise<(RenewSub & { email?: string })[]> {
+  const out: (RenewSub & { email?: string })[] = [];
+  let after: string | undefined;
+  for (let page = 0; page < 5; page++) {
+    const res = await stripe<{ data: (RenewSub & { customer?: { email?: string | null } | string })[]; has_more: boolean }>("GET", "subscriptions", {
+      status: "active",
+      limit: "100",
+      "expand[0]": "data.customer",
+      ...(after ? { starting_after: after } : {}),
+    });
+    for (const s of res.data) out.push({ ...s, email: typeof s.customer === "object" ? (s.customer?.email ?? undefined) : undefined });
+    if (!res.has_more || !res.data.length) break;
+    after = res.data[res.data.length - 1].id;
+  }
+  return out;
+}
+
+/** Remember on the subscription that this renewal has been told, so the next daily run skips it. */
+export const markRenewalNotice = (subscription: string, periodEnd: number, sentAt: string) =>
+  stripe("POST", `subscriptions/${subscription}`, { "metadata[renewal_notice_for]": String(periodEnd), "metadata[renewal_notice_sent]": sentAt });

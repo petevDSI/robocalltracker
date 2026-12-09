@@ -21,7 +21,7 @@ const SECTIONS: [string, string[]][] = [
     "Automatic reading, transcripts and carrier lookups can be wrong. Caller ID can be faked, so a carrier or name is not proof of who called.",
   ]],
   ["Paid plan and automatic renewal", [
-    "The paid plan costs $2.99 a month or $29.99 a year. It renews automatically at the same interval and your card is charged each time until you cancel.",
+    "The paid plan costs $2.99 a month or $29.99 a year. It renews automatically at the same interval and your card is charged each time until you cancel. For yearly plans we email you about 30 days before each renewal with the date and how to cancel.",
     "Cancel online anytime: open Account, then Card, receipts and cancel. You keep the paid features until the end of the period you paid for.",
     "We do not refund part of a period, unless the law requires it. If you were charged by mistake, tell us and we will look at it.",
     "If the price changes, we will email you before it applies to you, so you can cancel first.",

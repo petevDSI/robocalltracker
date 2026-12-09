@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["cle1"]
+  "regions": [
+    "cle1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/renewals",
+      "schedule": "17 13 * * *"
+    }
+  ]
 }
