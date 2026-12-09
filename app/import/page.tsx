@@ -165,7 +165,7 @@ export default function Import() {
   }
 
   return (
-    <Shell back title="Add several at once" sub="Beta. Add your screenshots and voicemails, then check what was found.">
+    <Shell back icon="plus" title="Add several at once" sub="Beta. Add your screenshots and voicemails, then check what was found.">
       {!calls && (
         <div className="drops">
           <p className="mute">Only one call? <Link href="/add">Add it on its own</Link>. That is the usual way.</p>

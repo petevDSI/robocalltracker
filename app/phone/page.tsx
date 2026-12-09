@@ -12,7 +12,7 @@ export default function MyPhone() {
   const [confirmErase, setConfirmErase] = useState(false);
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
-  if (!data) return <Shell title="My phone" sub={error || "Loading…"} />;
+  if (!data) return <Shell icon="phone" title="My phone" sub={error || "Loading…"} />;
   const phone = data.phone;
   const proof = data.files.find((f) => f.id === phone.dncProofId);
 
@@ -23,7 +23,7 @@ export default function MyPhone() {
   }
 
   return (
-    <Shell title="My phone" sub="The details that go on every complaint.">
+    <Shell icon="phone" title="My phone" sub="The details that go on every complaint.">
       <div>
         <div className="card">
           <div className="field"><label htmlFor="number">Your phone number</label><input id="number" inputMode="tel" defaultValue={phone.number} maxLength={40} onBlur={(e) => update({ number: e.target.value.trim() })} /></div>

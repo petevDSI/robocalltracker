@@ -57,6 +57,7 @@ export default function Packet() {
             <Link className="top-logo" href="/" aria-label="RoboCall Tracker front page"><Logo onDark /></Link>
             <AccountButton />
           </div>
+          <span className="hero-ic"><Icon name="box" /></span>
           <h1 className="calls-count">Evidence packet</h1>
           <p className="rpt-when">{data ? `${data.calls.length} ${data.calls.length === 1 ? "call" : "calls"} and ${data.files.length} ${data.files.length === 1 ? "file" : "files"}, in one download for a lawyer to review.` : "Loading…"}</p>
           <div className="calls-actions">
