@@ -5,7 +5,7 @@ export const PDF_CENTS = 1299;
 export const PDF_PRICE = "$12.99";
 export const PDF_NAME = "Unwanted-by-Pete-Volk.pdf";
 /** Store links. A button reads "coming soon" until its link is here. */
-export const AMAZON: [string, string][] = [["Paperback", ""], ["Kindle", ""], ["Hardcover", ""]];
+export const AMAZON: [string, string][] = [["Paperback", ""], ["Kindle", "https://www.amazon.com/dp/B0HTK63PLD"], ["Hardcover", ""]];
 
 /** Only this exact file can be stored for sale. Change it when the book changes. */
 export const BOOK_SHA256 = "d4b395cee2431eaf340c681c97e3211e8d995b84be5e2702cdf8098e0d48e0b4";
