@@ -144,7 +144,7 @@ export default async function Unwanted({ searchParams }: { searchParams: Promise
             <div className="bk-about">
             <img className="bk-author" src="/art/pete-volk.webp" width={520} height={650} alt="Pete Volk in a brown hat and corduroy jacket, looking out a train window" />
             <p>Pete Volk has spent twenty-five years in the dental industry. He grew up in the mountains of North Carolina and went on to live in Indiana, Chicago, Charlotte, Folly Beach, South Carolina, and Canton, Georgia, before finding his way back to Charlotte. He now splits his time between Belmont and Lake Lure.</p>
-            <p>When he has the chance, Pete can be found hiking, watching the Carolina Panthers, or complaining about trivial injustices. Readers may take this book as evidence of the last.</p>
+            <p>When he has the chance, Pete can be found hiking, watching the Carolina Panthers, or complaining about trivial injustices. Readers may take this book as evidence&nbsp;of&nbsp;the&nbsp;last.</p>
             </div>
           </div>
         </section>
