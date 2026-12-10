@@ -11,7 +11,7 @@ body:has(.bk){padding:0}body:has(.bk)>footer{display:none}
 .bk-hero-text{flex:1 1 420px;min-width:0}.bk .bk-kicker{font-weight:600;font-size:16px;color:#c9aa70;margin:0 0 16px}
 .bk .bk-lead{font-size:20px;line-height:1.6;max-width:520px;margin:0 0 32px}
 .bk .bk-format{font-size:15px;color:#d9d3c2;margin:20px 0 0}
-.bk-cover{width:100%;max-width:380px;height:auto;flex:0 1 380px;box-shadow:0 24px 48px #0007}
+.bk-cover{width:100%;max-width:380px;height:auto;flex:0 1 380px;border-radius:3px;box-shadow:0 0 0 1px #f9f2df40,0 0 36px 6px #ffe2a8a6,0 0 100px 32px #f2b45e73,0 0 180px 70px #e85c4c33,0 24px 48px #0008}
 .bk-actions{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 .bk a.bk-buy{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:#e85c4c;color:#0b1f33;font-weight:700;border-radius:4px;text-decoration:none}
 .bk a.bk-read{display:inline-flex;align-items:center;min-height:44px;color:#f9f2df;font-weight:600}
