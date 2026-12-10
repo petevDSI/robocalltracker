@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Art, Cta, JsonLd, Shell } from "@/components/Article";
 import { PUBLISHED, SITE, day } from "@/lib/articles";
-import { GUIDES, guideBySlug, guidePath } from "@/lib/guides";
+import { GUIDES, VIDEOS, guideBySlug, guidePath } from "@/lib/guides";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
@@ -35,6 +35,10 @@ export default async function Guide({ params }: Props) {
     >
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: PUBLISHED, dateModified: g.checked, author: org, publisher: org, mainEntityOfPage: SITE + guidePath(g) }} />
       <Art file={`${g.slug}.webp`} alt={g.title} />
+      {VIDEOS[g.slug] && (
+        <video controls playsInline preload="none" poster={`/videos/${VIDEOS[g.slug]}.webp`} src={`/videos/${VIDEOS[g.slug]}.mp4`}
+          aria-label={`Video: ${g.title}`} width={720} height={1280} style={{ display: "block", width: "100%", maxWidth: 340, height: "auto", margin: "0 auto 32px", borderRadius: 12 }} />
+      )}
       <article className="art-prose" dangerouslySetInnerHTML={{ __html: g.html }} />
       <Cta />
       <h2>More guides</h2>

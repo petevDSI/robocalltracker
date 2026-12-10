@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GROUPS, GUIDES } from "./guides";
+import { existsSync } from "node:fs";
+import { GROUPS, GUIDES, VIDEOS } from "./guides";
 
 describe("guides", () => {
   it("lists every guide in the hub once", () => {
@@ -16,5 +17,11 @@ describe("guides", () => {
   });
   it("carries no draft wording", () => {
     expect(JSON.stringify(GUIDES)).not.toMatch(/status: "draft"|publication note|editorial note/i);
+  });
+  it("has a guide, a video file and a poster for every video", () => {
+    for (const [slug, name] of Object.entries(VIDEOS)) {
+      expect(GUIDES.some((g) => g.slug === slug), slug).toBe(true);
+      for (const ext of ["mp4", "webp"]) expect(existsSync(`public/videos/${name}.${ext}`), name).toBe(true);
+    }
   });
 });

@@ -12,3 +12,11 @@ export const GROUPS: [string, string[]][] = [
   ["Choose a tool", ["best-free-robocall-tracker"]],
   ["Prepare your next step", ["can-you-sue-for-spam-calls", "report-robocalls-ftc-fcc-state-carrier", "sample-robocall-evidence-packet", "robocall-lawyer-consultation"]],
 ];
+
+/** Short vertical how-to videos in public/videos (mp4 plus a webp poster of the same name). */
+export const VIDEOS: Record<string, string> = {
+  "save-iphone-voicemail": "save-a-voicemail",
+  "save-android-voicemail": "save-a-voicemail",
+  "spam-call-screenshots": "screenshot-after-spam-call",
+  "caller-id-spoofing": "caller-id-and-callback",
+};
