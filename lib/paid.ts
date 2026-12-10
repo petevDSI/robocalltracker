@@ -13,4 +13,6 @@ export const PAID_FEATURES = [
   "Carrier lookups (up to 100 a month)",
   "The filled-in FCC form",
   "The evidence packet for a lawyer",
+  "Share voicemails and screenshots straight to the app (Android)",
+  ...(process.env.NEXT_PUBLIC_INBOX ? ["Email voicemails and screenshots to your private address"] : []),
 ];

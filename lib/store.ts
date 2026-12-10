@@ -106,6 +106,20 @@ const guessType = (name: string) =>
 export const loadLastBackup = async () => (await run<string | undefined>("settings", "readonly", (s) => s.get("lastBackup"))) ?? "";
 export const saveLastBackup = (iso: string) => run("settings", "readwrite", (s) => s.put(iso, "lastBackup"));
 
+/** Files waiting to be added to a call: shared from another app, or picked from the emailed list.
+ *  public/sw.js writes the same record, so change both together. */
+export type Pending = { files: File[]; keys: string[] };
+export const loadPending = async () => (await run<Pending | undefined>("settings", "readonly", (s) => s.get("pending"))) ?? { files: [], keys: [] };
+export const savePending = (pending: Pending) => run("settings", "readwrite", (s) => s.put(pending, "pending"));
+export const clearPending = () => run("settings", "readwrite", (s) => s.delete("pending"));
+
+/** Emailed files already saved to a call on this device, so they are not offered as new again. */
+export const loadTaken = async () => (await run<string[] | undefined>("settings", "readonly", (s) => s.get("taken"))) ?? [];
+export const markTaken = async (keys: string[]) => {
+  const all = [...new Set([...(await loadTaken()), ...keys])];
+  await run("settings", "readwrite", (s) => s.put(all, "taken"));
+};
+
 /** Adds what a backup holds that this device lacks. Nothing already here is changed. */
 export async function applyRestore(plan: Plan) {
   for (const f of plan.files) await run("files", "readwrite", (s) => s.add(f));

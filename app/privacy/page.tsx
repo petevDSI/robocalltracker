@@ -10,13 +10,17 @@ export const metadata: Metadata = {
 
 const SECTIONS: [string, string[]][] = [
   ["What stays on your device", [
-    "Your call records, recordings, screenshots, notes, filing records, phone number, carrier and Do Not Call details are saved in your browser. We do not keep copies of them, except as listed under Reading files and looking up numbers.",
+    `Your call records, recordings, screenshots, notes, filing records, phone number, carrier and Do Not Call details are saved in your browser. We do not keep copies of them, except as listed under Reading files and looking up numbers${process.env.NEXT_PUBLIC_INBOX ? " and Emailing files in" : ""}.`,
     "You can erase them under My phone. Clearing your browser data also erases them.",
   ]],
   ["Reading files and looking up numbers", [
     "If you turn on automatic fill-in, the voicemail and screenshots you attach are sent through Vercel to OpenAI and Google to be read. This app does not keep a copy.",
     "Carrier lookup is part of the paid plan. If you tap Look up carrier, that phone number is sent to Telnyx.",
   ]],
+  ...(process.env.NEXT_PUBLIC_INBOX ? [["Emailing files in", [
+    "If you email files to your private address, the whole message and its attachments are received and held by Resend for up to 30 days. We cannot delete a single message sooner. Your devices copy the files from there when you open Emailed files while signed in.",
+    "Anyone who has your address can send to it, so keep it to yourself. Do not email card, bank or Social Security numbers.",
+  ]] as [string, string[]]] : []),
   ["Call statistics", [
     "Unless you turn this off, each new call you save sends us: the caller's number and callback number, the date and hour, the type of voice, and your state if you set it.",
     "It does not include your name, email, phone number, a user or device ID, recordings or notes. We do not link it to your account.",

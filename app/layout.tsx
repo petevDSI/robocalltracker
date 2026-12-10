@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { NOT_LEGAL } from "@/lib/notice";
 import Nav from "@/components/Nav";
+import ShareWorker from "@/components/ShareWorker";
 import PageViews from "@/components/Analytics";
 import "./globals.css";
 
@@ -29,6 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </footer>
         <Nav />
         <PageViews />
+        <ShareWorker />
       </body>
     </html>
   );

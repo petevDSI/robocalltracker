@@ -1,11 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AutoFill from "@/components/AutoFill";
 import FilePreview from "@/components/FilePreview";
 import UploadHelp from "@/components/UploadHelp";
 import Icon from "@/components/Icon";
-import { usePaid } from "@/components/Paid";
+import { Locked, usePlan } from "@/components/Paid";
 import Link from "next/link";
 import { Chips } from "@/components/ui";
 import AccountButton from "@/components/AccountButton";
@@ -17,7 +17,7 @@ import { notesFor } from "@/lib/autofill";
 import { localNow, timeZone } from "@/lib/format";
 import { findSensitiveNumber } from "@/lib/rules";
 import { toStat, VOICES } from "@/lib/stats";
-import { addFile, countCalls, loadData, loadShareStats, saveCall, saveShareStats, sendStat } from "@/lib/store";
+import { addFile, clearPending, countCalls, loadData, loadPending, loadShareStats, markTaken, saveCall, saveShareStats, sendStat, type Pending } from "@/lib/store";
 import type { Call } from "@/lib/types";
 import { track } from "@/lib/track";
 
@@ -34,7 +34,16 @@ function FilePick({ label, hint, accept, name, onPick }: { label: string; hint: 
 
 export default function Add() {
   const router = useRouter();
-  const paid = usePaid();
+  const plan = usePlan();
+  const paid = plan?.paid ?? false;
+  // Files shared from another app or picked from the emailed list.
+  const [waiting, setWaiting] = useState<Pending>({ files: [], keys: [] });
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("pending")) return;
+    setArrived(true);
+    loadPending().then(setWaiting, () => {});
+  }, []);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const when = useRef<HTMLInputElement>(null);
@@ -48,6 +57,12 @@ export default function Add() {
   const [share, setShare] = useState<boolean | null>(null);
   useEffect(() => { loadShareStats().then(setShare, () => setShare(false)); }, []);
 
+  // Sharing in is a paid feature. A free user still has the originals on their phone.
+  // Memoized: automatic fill-in reads again whenever these lists change.
+  const mine = useMemo(() => (paid ? waiting.files : []), [paid, waiting]);
+  const allRecordings = useMemo(() => [...mine.filter((f) => !f.type.startsWith("image/")), ...recordings], [mine, recordings]);
+  const allScreenshots = useMemo(() => [...mine.filter((f) => f.type.startsWith("image/")), ...screenshots], [mine, screenshots]);
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -60,8 +75,8 @@ export default function Add() {
     setError("");
     try {
       const fileIds: string[] = [];
-      for (const file of [...form.getAll("recording"), ...form.getAll("screenshot")]) {
-        if (file instanceof File && file.size) fileIds.push((await addFile(file)).id);
+      for (const file of [...allRecordings, ...allScreenshots]) {
+        if (file.size) fileIds.push((await addFile(file)).id);
       }
       const answer = get("askedStop");
       const askedStop = answer === "Yes";
@@ -101,6 +116,7 @@ export default function Add() {
       };
       const first = (await countCalls().catch(() => 1)) === 0;
       await saveCall(call);
+      if (mine.length) await markTaken(waiting.keys).then(clearPending).catch(() => {});
       track("call_saved", { first, file: fileIds.length > 0 });
       if (share) await loadData().then((d) => sendStat(toStat(call, d.phone)), () => {});
       router.push(`/call/${call.id}`);
@@ -126,13 +142,16 @@ export default function Add() {
       <form ref={formRef} onSubmit={submit} className="rpt-col add">
         <section className="add-files">
           <h2>Attach files <span>optional</span></h2>
+          {arrived && plan && !paid && <p className="mute">Sharing files into the app is part of the paid plan. <Locked feature="Sharing files into the app" className="link">What&apos;s included</Locked></p>}
+          {mine.length > 0 && <p className="mute">{mine.length} file(s) attached from sharing or email. <button type="button" className="link" onClick={() => { void clearPending(); setWaiting({ files: [], keys: [] }); }}>Remove them</button></p>}
+          {process.env.NEXT_PUBLIC_INBOX && <p className="rpt-fine">Emailed it to yourself? <Link href="/inbox">Get your emailed files</Link></p>}
           <FilePick onPick={setRecordings} name="recording" accept="audio/*,.m4a,.mp3,.wav,.amr,.caf" label="Attach the voicemail" hint="Optional. Share the original file; don't re-record it off a speaker." />
           <UploadHelp kind="voicemail" />
-          {recordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
+          {allRecordings.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>Listen: {f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
           <FilePick onPick={setScreenshots} name="screenshot" accept="image/*" label="Attach a call-log screenshot" hint="Optional. Shows repeat calls and changing numbers." />
           <UploadHelp kind="screenshot" />
-          {screenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
-          <AutoFill form={formRef} recording={recordings[0]} screenshots={screenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} onFilled={(m) => { filled.current = m; }} />
+          {allScreenshots.map((f, i) => <div className="card" key={`${i}-${f.name}`}><b>{f.name}</b><FilePreview blob={f} name={f.name} type={f.type} /></div>)}
+          <AutoFill form={formRef} recording={allRecordings[0]} screenshots={allScreenshots} onTranscript={(t) => { transcript.current = t; }} onBusy={setReading} onFilled={(m) => { filled.current = m; }} />
           <p className="rpt-fine">Catching up on a lot of calls? <Link href="/import">{!paid && <Icon name="lock" small />} Add several at once (beta)</Link></p>
         </section>
         <section>
