@@ -72,7 +72,7 @@ function Options() {
   );
 }
 
-const FORMAT = "PDF and Kindle available now. Paperback and hardcover coming to Amazon.";
+const FORMAT = "PDF, Kindle and paperback available now. Hardcover coming to Amazon.";
 
 export default async function Unwanted({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const unavailable = (await searchParams).checkout === "unavailable";
