@@ -33,6 +33,7 @@ const SECTIONS: [string, string[]][] = [
   ["Paying", [
     "Payments are handled by Stripe on its own pages. Your card number never reaches this app.",
     "Stripe keeps your email address, card details, charges and the time you agreed to automatic renewal. We can see your email, plan, payment history and how many carrier lookups you used this month.",
+    "If you buy the book's PDF, Stripe collects your email address and payment, and we email your download link to that address through Resend.",
     "Deleting your account does not erase Stripe's payment records, which are kept as tax and accounting rules require.",
   ]],
   ["Contacting us", ["If you use the contact form, your name, email address and message are emailed to us through Resend. We use them to answer you. Leave out card, bank and Social Security numbers."]],

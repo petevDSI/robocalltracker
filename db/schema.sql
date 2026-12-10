@@ -19,3 +19,6 @@ create table if not exists call_stats (
   received_on date not null default current_date
 );
 create index if not exists call_stats_received_on_idx on call_stats (received_on);
+
+-- The book sold on /unwanted. The app makes this table itself on first upload.
+create table if not exists book_files (sha256 text primary key, data bytea not null, added_at timestamptz not null default now());

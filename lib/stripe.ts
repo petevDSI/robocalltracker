@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { PDF_CENTS, type BookSession } from "./book";
 import { keyAllowed, planFrom, type Plan, type Sub } from "./billing";
 import type { RenewSub } from "./renewal";
 import { TEST_COPY } from "./paid";
@@ -63,6 +64,25 @@ export async function checkoutUrl(email: string, interval: "month" | "year", ori
   });
   return session.url;
 }
+
+/** A one-time purchase of the book's PDF. The price lives in lib/book.ts. */
+export async function bookCheckoutUrl(origin: string): Promise<string> {
+  const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
+    mode: "payment",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(PDF_CENTS),
+    "line_items[0][price_data][product_data][name]": "Unwanted: A Short History of Spam (PDF)",
+    "line_items[0][quantity]": "1",
+    "metadata[product]": "unwanted-pdf",
+    success_url: `${origin}/unwanted/thanks?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/unwanted#buy`,
+    "custom_text[submit][message]": "Digital download. Your link appears after payment and is emailed to you.",
+  });
+  return session.url;
+}
+
+export const bookSession = (id: string) =>
+  stripe<BookSession>("GET", `checkout/sessions/${id}`, { "expand[0]": "payment_intent.latest_charge" });
 
 /** Stripe's own page for the card, receipts and cancelling. */
 export const portalUrl = async (customer: string, origin: string) =>

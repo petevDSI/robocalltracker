@@ -14,7 +14,7 @@ const ITEMS: [string, IconName, string][] = [
 
 export default function Nav() {
   const path = usePathname();
-  if (path === "/" || path === "/unwanted" || path.startsWith("/articles") || path.startsWith("/resources") || path === "/faq") return null; // these pages have their own header
+  if (path === "/" || path.startsWith("/unwanted") || path.startsWith("/articles") || path.startsWith("/resources") || path === "/faq") return null; // these pages have their own header
   return (
     <nav aria-label="Main">
       <div>

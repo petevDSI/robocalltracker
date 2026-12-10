@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AMAZON, PDF_PRICE } from "@/lib/book";
 import "./unwanted.css";
-
-/** Add the store link and price once the book is on sale; the buttons switch themselves. */
-const BUY_URL: string = "";
-const PRICE: string = "";
 
 const TITLE = "Unwanted: A Short History of Spam, by Pete Volk";
 const DESCRIPTION = "The story of the unwanted sales pitch, from handbills and junk mail to robocalls, email and texts.";
@@ -43,6 +40,7 @@ const EXCERPT = [
 ];
 
 const QUESTIONS: [string, string][] = [
+  ["What do I get with the PDF?", "The whole book, including the cover and pictures, as a file you can read on a phone, tablet or computer. If the download gives you trouble, email support@robocalltracker.com."],
   ["Is this about the canned meat?", "Partly. Chapter 7 covers how a food name came to mean unwanted messages. The rest of the book is about the messages."],
   ["Will it stop my phone from ringing?", "No. It is a history. A short appendix, A Short Guide to Fighting Back, covers practical steps at home and at work, how to keep a record, and where to report."],
   ["Is it legal advice?", "No. It is history and general information. Legal discussions describe selected U.S. rules as of late 2026. Talk to a lawyer about your own situation."],
@@ -50,17 +48,34 @@ const QUESTIONS: [string, string][] = [
   ["What does it have to do with RoboCall Tracker?", "The author built RoboCall Tracker, and building it is what led to the book. The appendix mentions it in one clearly labeled plug."],
 ];
 
+/** The PDF is sold here; a plain form, so it works before any script loads. */
 function Buy() {
-  return BUY_URL ? (
-    <a className="bk-buy" href={BUY_URL}>Buy the paperback</a>
-  ) : (
-    <a className="bk-buy" href="mailto:support@robocalltracker.com?subject=Tell%20me%20when%20Unwanted%20is%20out">Email me when it’s out</a>
+  return (
+    <form action="/api/book/checkout" method="post">
+      <button className="bk-buy" type="submit">Buy the PDF · {PDF_PRICE}</button>
+    </form>
   );
 }
 
-const FORMAT = ["Paperback", "130 pages", PRICE].filter(Boolean).join(", ") + (BUY_URL ? ". First edition, December 2026." : ". Coming December 2026.");
+function Options() {
+  return (
+    <>
+      <div className="bk-options">
+        <Buy />
+        {AMAZON.map(([name, url]) =>
+          url ? <a key={name} className="bk-store" href={url}>{name} on Amazon</a>
+              : <span key={name} className="bk-store bk-soon">{name}: coming soon to Amazon</span>
+        )}
+      </div>
+      <p className="bk-note">The PDF is a download: the full book with its cover and pictures. You get the link after payment and by email.</p>
+    </>
+  );
+}
 
-export default function Unwanted() {
+const FORMAT = "PDF available now. Paperback, Kindle and hardcover coming to Amazon.";
+
+export default async function Unwanted({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const unavailable = (await searchParams).checkout === "unavailable";
   return (
     <div className="bk">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" precedence="default" />
@@ -71,7 +86,7 @@ export default function Unwanted() {
               <p className="bk-kicker">{TITLE}</p>
               <h1>Why won’t they leave us alone?</h1>
               <p className="bk-lead">The story of the unwanted sales pitch, from handbills and junk mail to robocalls, email and texts, told by a man who got one voicemail too many.</p>
-              <div className="bk-actions"><Buy /><a className="bk-read" href="#excerpt">Read the opening free</a></div>
+              <div className="bk-actions"><Buy /><a className="bk-read" href="#buy">All formats</a><a className="bk-read" href="#excerpt">Read the opening free</a></div>
               <p className="bk-format">{FORMAT}</p>
             </div>
             <img className="bk-cover" src="/art/unwanted-cover.webp" width={900} height={1350} alt="Cover of Unwanted: A Short History of Spam by Pete Volk, showing sales slogans spilling out of an open can" />
@@ -98,6 +113,14 @@ export default function Unwanted() {
           </div>
         </section>
 
+        <section id="buy" className="bk-tan">
+          <div className="bk-narrow">
+            <h2>Get the book</h2>
+            {unavailable && <p role="alert"><strong>Checkout didn’t open and nothing was charged.</strong> Try again later.</p>}
+            <Options />
+          </div>
+        </section>
+
         <section id="excerpt" className="bk-paper">
           <div className="bk-narrow">
             <p className="bk-label">From the introduction</p>
@@ -118,6 +141,7 @@ export default function Unwanted() {
         <section className="bk-tan">
           <div className="bk-narrow">
             <h2>About the author</h2>
+            <img className="bk-author" src="/art/pete-volk.webp" width={520} height={650} alt="Pete Volk in a brown hat and corduroy jacket, looking out a train window" />
             <p>Pete Volk has spent twenty-five years in the dental industry. He grew up in the mountains of North Carolina and went on to live in Indiana, Chicago, Charlotte, Folly Beach, South Carolina, and Canton, Georgia, before finding his way back to Charlotte. He now splits his time between Belmont and Lake Lure.</p>
             <p>When he has the chance, Pete can be found hiking, watching the Carolina Panthers, or complaining about trivial injustices. Readers may take this book as evidence of the last.</p>
           </div>
