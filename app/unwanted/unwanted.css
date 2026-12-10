@@ -29,5 +29,5 @@ body:has(.bk){padding:0}body:has(.bk)>footer{display:none}
 .bk .bk-store{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 20px;border:2px solid #12304c;border-radius:4px;color:#12304c;font-weight:700;text-align:center;text-decoration:none}
 .bk .bk-soon{border-style:dashed;font-weight:600;color:#4a5b6e}.bk .bk-note{font-size:16px}
 .bk-hero a.bk-read[href="#buy"]{text-underline-offset:4px}
-.bk-author{display:block;width:100%;max-width:300px;height:auto;border-radius:4px;margin:0 0 24px}
+.bk-about{display:flow-root}.bk-author{float:left;width:min(200px,40%);height:auto;border-radius:4px;margin:6px 24px 12px 0}
 .bk footer.bk-foot{background:#0b1f33;color:#d9d3c2;font-size:14px;line-height:2;text-align:center;padding:32px 24px}.bk .bk-foot a{color:#f9f2df}
