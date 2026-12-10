@@ -1,0 +1,27 @@
+/* The book page has its own look, the same in light and dark mode. */
+body:has(.bk){padding:0}body:has(.bk)>footer{display:none}
+.bk{background:#f9f2df;color:#12304c;font:18px/1.7 Figtree,system-ui,sans-serif;overflow-wrap:break-word;color-scheme:light}
+.bk section{padding:80px 24px}.bk p{margin:0 0 20px}.bk a{color:#b5382a}.bk :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.bk h1,.bk h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+.bk h1{font-size:clamp(44px,7vw,80px);line-height:1.05;margin:0 0 24px}.bk h2{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 24px}
+.bk h3{font-size:20px;line-height:1.35;margin:0 0 8px}
+.bk-wide{max-width:1080px;margin:0 auto}.bk-narrow{max-width:680px;margin:0 auto}
+.bk-hero{background:#12304c;color:#f9f2df;padding:56px 24px 72px}
+.bk-hero-row{display:flex;flex-wrap:wrap-reverse;gap:56px;align-items:center;justify-content:center}
+.bk-hero-text{flex:1 1 420px;min-width:0}.bk .bk-kicker{font-weight:600;font-size:16px;color:#c9aa70;margin:0 0 16px}
+.bk .bk-lead{font-size:20px;line-height:1.6;max-width:520px;margin:0 0 32px}
+.bk .bk-format{font-size:15px;color:#d9d3c2;margin:20px 0 0}
+.bk-cover{width:100%;max-width:380px;height:auto;flex:0 1 380px;box-shadow:0 24px 48px #0007}
+.bk-actions{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.bk a.bk-buy{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:#e85c4c;color:#0b1f33;font-weight:700;border-radius:4px;text-decoration:none}
+.bk a.bk-read{display:inline-flex;align-items:center;min-height:44px;color:#f9f2df;font-weight:600}
+.bk-navy{background:#12304c;color:#f9f2df}.bk-paper{background:#fffdf6}.bk-tan{background:#efe6cc}
+.bk-stops{display:flex;flex-wrap:wrap;gap:40px;margin-top:40px}.bk-stops>div{flex:1 1 280px;border-top:3px solid #c9aa70;padding-top:20px}
+.bk-stops b{display:block;font:400 56px/1 Anton,Impact,sans-serif;color:#c9aa70;margin-bottom:16px}.bk .bk-stops p{font-size:17px;margin:0}
+.bk .bk-label{font-weight:700;font-size:15px;color:#b5382a;margin:0 0 8px}.bk-paper .bk-actions{margin-top:32px}
+.bk-chapters{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px}
+.bk-chapters li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #d8cfb4;font-size:17px;line-height:1.4}
+.bk-chapters b{font:400 17px/1.4 Anton,Impact,sans-serif;color:#b5382a;min-width:28px}
+.bk-faq{padding:24px 0;border-bottom:1px solid #d8cfb4}.bk .bk-faq p{margin:0;font-size:17px}
+.bk-end{text-align:center}
+.bk footer.bk-foot{background:#0b1f33;color:#d9d3c2;font-size:14px;line-height:2;text-align:center;padding:32px 24px}.bk .bk-foot a{color:#f9f2df}
