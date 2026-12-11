@@ -141,7 +141,7 @@ export default function Front() {
           <div className="lp-price">
             <div><h3>{LOCKS ? "Free" : "Today"}</h3><b>$0</b><p>{LOCKS ? "Log calls, attach and play files, fill in the FCC and FTC forms yourself, copy summaries, download your call list and back up your records." : "Log calls, attach files, copy summaries and download your packet."}</p></div>
             {LOCKS
-              ? <div><h3>Paid plan</h3><b>$2.99/mo</b><p>{PRICE}</p><ul>{PAID_FEATURES.map((x) => <li key={x}>{x}</li>)}</ul><Link className="btn" href="/subscribe">Get the paid plan</Link></div>
+              ? <div><h3>Paid plan</h3><b>$2.99/mo</b><p>{PRICE}</p><ul>{PAID_FEATURES.map((x) => <li key={x}>{x}</li>)}</ul><Link className="btn" href="/subscribe">Get the paid plan</Link><p><Link href="/subscribe">Have a promo code?</Link></p></div>
               : <div><h3>Paid plan, planned</h3><b>$2.99/mo</b><p>Or $29.99 a year, renewing automatically until cancelled. Meant for transcripts, carrier lookups and more. Not for sale yet.</p></div>}
           </div>
         </div>

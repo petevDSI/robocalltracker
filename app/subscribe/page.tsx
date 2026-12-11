@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePlan } from "@/components/Paid";
 import Icon from "@/components/Icon";
+import PromoCode from "@/components/PromoCode";
 import { Page } from "@/components/ui";
 import { LOCKS, PAID_FEATURES, TEST_COPY } from "@/lib/paid";
 import { track } from "@/lib/track";
@@ -32,6 +33,7 @@ export default function Subscribe() {
 
   return (
     <Page title="Paid plan" sub="$2.99/month or $29.99/year. Renews automatically. Cancel online anytime.">
+      {LOCKS && plan && !plan.paid && plan.on !== false && <PromoCode signedIn={!!plan.signedIn} />}
       <div className="card">
         <h2 className="perks-h">What you get</h2>
         <ul className="perks">{PAID_FEATURES.map((f) => <li key={f}><span className="tick"><Icon name="check" /></span>{f}</li>)}</ul>
@@ -41,7 +43,8 @@ export default function Subscribe() {
       {TEST_COPY && <div className="note">Test copy. Use card 4242 4242 4242 4242, any future date and any 3 digits. No money moves.</div>}
       {LOCKS && plan && (
         <div className="card">
-          {plan.paid ? <p>You have the paid plan. <Link href="/account">Manage it</Link></p>
+          {plan.trialEnds ? <p>Your free trial runs until {new Date(plan.trialEnds * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. No card, no charge. You can subscribe after it ends. <Link href="/account">Your account</Link></p>
+            : plan.paid ? <p>You have the paid plan. <Link href="/account">Manage it</Link></p>
             : plan.on === false ? <p>Checkout isn&apos;t set up on this copy yet.</p>
             : !plan.signedIn ? <p><Link className="btn" href="/account">Sign in to subscribe</Link></p>
             : (

@@ -27,8 +27,12 @@ const SECTIONS: [string, string[]][] = [
     "If the price changes, we will email you before it applies to you, so you can cancel first.",
     "Carrier lookups are limited to 100 a month.",
   ]],
+  ["Free trial with a promo code", [
+    "A promo code gives a new account 30 days of the paid features with no card. It does not renew and you are not charged. When the 30 days end, the paid features stop unless you choose to subscribe.",
+    "One trial per person. The same limits apply as on the paid plan. We may end a code or refuse a trial that is being misused.",
+  ]],
   ["After your paid plan ends", [
-    "For 60 days you can still sign in and download your evidence packet. Your calls stay in your browser and the free features keep working.",
+    "This also applies when a free trial ends. For 60 days you can still sign in and download your evidence packet. Your calls stay in your browser and the free features keep working.",
   ]],
   ["Fair use", [
     "Do not use the service to break the law, harass anyone, look up numbers for reasons unrelated to calls you received, or interfere with how it runs. We may close an account that does.",
@@ -45,7 +49,7 @@ const SECTIONS: [string, string[]][] = [
 
 export default function Terms() {
   return (
-    <Page title="Terms of Service" sub="Dated December 8, 2026.">
+    <Page title="Terms of Service" sub="Dated December 11, 2026.">
       {SECTIONS.map(([title, paragraphs]) => (
         <div className="card" key={title}>
           <h3>{title}</h3>

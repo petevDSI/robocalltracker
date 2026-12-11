@@ -7,6 +7,7 @@ import Logo from "@/components/Logo";
 import ShortLegal from "@/components/ShortLegal";
 import { Page } from "@/components/ui";
 import { PAID_FEATURES } from "@/lib/paid";
+import { savedPromo } from "@/components/PromoCode";
 
 const authClient = createAuthClient();
 const CODE_LENGTH = 6; // Neon Auth email codes
@@ -45,6 +46,7 @@ function PlanBox({ plan }: { plan: Status | undefined }) {
       <h3 className="plan-h">Your plan</h3>
       {!plan ? <p className="mute">Checking…</p>
         : plan.error ? <p className="error">{plan.error}</p>
+        : plan.trialEnds ? <p>Free trial until {date(plan.trialEnds)}. No card is on file: it ends by itself and you won&apos;t be charged. You can subscribe after that if you want to keep the paid features.</p>
         : plan.paid ? <p>Paid plan.{plan.ends ? ` Cancelled: it ends ${date(plan.ends)} and you won't be charged again.` : " Renews automatically until you cancel."}</p>
         : (
           <>
@@ -56,7 +58,7 @@ function PlanBox({ plan }: { plan: Status | undefined }) {
             </div>
           </>
         )}
-      {plan?.customer && <button type="button" className="btn" disabled={busy} onClick={billing}>Card, receipts and cancel</button>}
+      {plan?.customer && !plan.trialEnds && <button type="button" className="btn" disabled={busy} onClick={billing}>Card, receipts and cancel</button>}
       {error && <p className="error" role="alert">{error}</p>}
     </>
   );
@@ -107,7 +109,7 @@ export default function Account() {
         <div className="account-actions">
         <button className="btn small" disabled={busy} onClick={() => run(async () => { await call(authClient.signOut()); forgetPlan(); location.reload(); }, "Could not sign out. Try again.")}>Sign out</button>
         <button className="link" disabled={busy} onClick={() => {
-          if (plan?.paid && !plan.ends) return setError("Cancel your subscription first, so you aren't charged after the account is gone.");
+          if (plan?.paid && !plan.ends && !plan.trialEnds) return setError("Cancel your subscription first, so you aren't charged after the account is gone.");
           if (!confirmDelete) return setConfirmDelete(true);
           void run(async () => {
             await call(authClient.deleteUser());
@@ -148,7 +150,9 @@ export default function Account() {
               } else {
                 await call(authClient.signIn.emailOtp({ email, otp: code }));
                 forgetPlan();
-                location.reload();
+                // Someone who typed a promo code before signing in goes back to use it.
+                if (savedPromo()) location.assign("/subscribe");
+                else location.reload();
               }
             }, sent ? "That code didn't work. Check it, or send a new one." : "Could not send the code. Wait a minute and try again.");
           }}>

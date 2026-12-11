@@ -5,6 +5,8 @@ export type Sub = {
   cancel_at?: number | null;
   cancel_at_period_end?: boolean;
   current_period_end?: number;
+  trial_end?: number | null;
+  metadata?: Record<string, string>;
   items?: { data: { current_period_end?: number }[] };
 };
 
@@ -14,6 +16,8 @@ export type Plan = {
   packet: boolean;
   /** Seconds since 1970. Set when a running plan has been cancelled. */
   ends?: number;
+  /** Set during a promo-code trial: no card, so it ends by itself. */
+  trialEnds?: number;
   packetUntil?: number;
 };
 
@@ -23,6 +27,7 @@ const GRACE = 60 * 86400;
 export function planFrom(subs: Sub[], now: number): Plan {
   const running = subs.find((s) => RUNNING.includes(s.status));
   if (running) {
+    if (running.status === "trialing" && running.metadata?.promo && running.trial_end) return { paid: true, packet: true, trialEnds: running.trial_end };
     const ends = running.cancel_at ?? (running.cancel_at_period_end ? (running.items?.data[0]?.current_period_end ?? running.current_period_end) : undefined);
     return { paid: true, packet: true, ...(ends ? { ends } : {}) };
   }

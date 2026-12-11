@@ -36,6 +36,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["Paying", [
     "Payments are handled by Stripe on its own pages. Your card number never reaches this app.",
+    "If you start a free trial with a promo code, Stripe keeps your email address and the code, with no card.",
     "Stripe keeps your email address, card details, charges and the time you agreed to automatic renewal. We can see your email, plan, payment history and how many carrier lookups you used this month.",
     "If you buy the book's PDF, Stripe collects your email address and payment, and we email your download link to that address through Resend.",
     "Deleting your account does not erase Stripe's payment records, which are kept as tax and accounting rules require.",
@@ -56,7 +57,7 @@ const SECTIONS: [string, string[]][] = [
 
 export default function Privacy() {
   return (
-    <Page title="Privacy policy" sub="Dated December 8, 2026.">
+    <Page title="Privacy policy" sub="Dated December 11, 2026.">
       {SECTIONS.map(([title, paragraphs]) => (
         <div className="card" key={title}>
           <h3>{title}</h3>

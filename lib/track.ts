@@ -7,6 +7,7 @@ import { track as send } from "@vercel/analytics";
 export type Events = {
   start_from_content: { where: "slim" | "full" };
   call_saved: { first: boolean; file: boolean };
+  trial_started: Record<string, never>;
   export_downloaded: { kind: "backup" | "packet" | "list" };
   filing_logged: { to: "FTC DoNotCall.gov" | "FTC ReportFraud" | "FCC" | "State Attorney General" | "Carrier abuse report" | "other" };
   checkout_started: { plan: "month" | "year" };

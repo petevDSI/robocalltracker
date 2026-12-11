@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { PDF_CENTS, type BookSession } from "./book";
 import { keyAllowed, planFrom, type Plan, type Sub } from "./billing";
 import type { RenewSub } from "./renewal";
+import { TRIAL_DAYS } from "./promo";
 import { TEST_COPY } from "./paid";
 
 // Server only. Stripe is the record of who has paid; this app keeps no copy.
@@ -46,12 +47,44 @@ export async function planFor(email: string): Promise<Plan & { customer?: Custom
   return best ? { ...best.plan, customer: best.customer } : { paid: false, packet: false };
 }
 
-export async function checkoutUrl(email: string, interval: "month" | "year", origin: string, customer?: string): Promise<string> {
-  const lookup = interval === "year" ? "rct_yearly" : "rct_monthly";
+const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+
+async function priceFor(lookup: "rct_monthly" | "rct_yearly") {
   const price = (await stripe<{ data: { id: string }[] }>("GET", "prices", { "lookup_keys[0]": lookup, active: "true" })).data[0];
   if (!price) throw new Error(`No Stripe price named ${lookup}`);
-  const lower = email.toLowerCase();
-  const id = customer ?? (await stripe<Customer>("POST", "customers", { email: lower }, `rct-customer-${createHash("sha256").update(lower).digest("hex")}`)).id;
+  return price;
+}
+
+const newCustomer = async (email: string) =>
+  (await stripe<Customer>("POST", "customers", { email: email.toLowerCase() }, `rct-customer-${hash(email.toLowerCase())}`)).id;
+
+/** A free trial with no card: Stripe cancels it when the days run out. False if this email ever had a plan or trial. */
+export async function startTrial(email: string, code: string): Promise<boolean> {
+  const customers = await customersFor(email);
+  for (const customer of customers) {
+    const subs = await stripe<{ data: Sub[] }>("GET", "subscriptions", { customer: customer.id, status: "all", limit: "1" });
+    if (subs.data.length) return false;
+  }
+  const price = await priceFor("rct_monthly");
+  const id = customers[0]?.id ?? (await newCustomer(email));
+  await stripe(
+    "POST",
+    "subscriptions",
+    {
+      customer: id,
+      "items[0][price]": price.id,
+      trial_period_days: String(TRIAL_DAYS),
+      "trial_settings[end_behavior][missing_payment_method]": "cancel",
+      "metadata[promo]": code,
+    },
+    `rct-trial-${hash(email.toLowerCase())}`, // two taps make one trial
+  );
+  return true;
+}
+
+export async function checkoutUrl(email: string, interval: "month" | "year", origin: string, customer?: string): Promise<string> {
+  const price = await priceFor(interval === "year" ? "rct_yearly" : "rct_monthly");
+  const id = customer ?? (await newCustomer(email));
   const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
     mode: "subscription",
     customer: id,
