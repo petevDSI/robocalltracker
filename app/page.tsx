@@ -114,6 +114,8 @@ export default function Front() {
         <div className="in">
           <h2>From ringing phone to finished report</h2>
           <p className="lead">Voicemails get deleted and call logs roll over. Save each call the day it happens.</p>
+          <video controls playsInline preload="none" poster="/videos/overview.webp" src="/videos/overview.mp4" width={1280} height={720}
+            aria-label="Video: how RoboCall Tracker keeps your call proof in one place" style={{ display: "block", width: "100%", maxWidth: 800, height: "auto", margin: "0 auto 32px", borderRadius: 12 }} />
           <ol className="lp-steps">
             {STEPS.map(([title, text, note]) => <li key={title}><h3>{title}</h3><p>{text}</p><em>{note}</em></li>)}
           </ol>
