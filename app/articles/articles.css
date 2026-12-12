@@ -41,6 +41,7 @@ body:has(.art){padding:0}body:has(.art)>footer{display:none}
 @media (max-width:440px){.art-bar{gap:8px}.art-bar .logo{font-size:14px;gap:6px}.art-bar .logo svg{width:26px;height:26px}.art-bar>div{gap:10px}.art-bar>div a{font-size:13px}.art-bar .open{padding:7px 12px}}
 .art-prose ul,.art-prose ol{padding-left:22px}.art-prose ul{list-style:disc}.art-prose ol{list-style:decimal}.art-prose li{margin:6px 0}
 .art-prose a{overflow-wrap:anywhere}.art-prose code{background:var(--tint);border-radius:6px;padding:1px 6px;font-size:.9em}
+.art-prose .art-inline{display:block;width:100%;max-width:640px;height:auto;border-radius:16px;margin:16px auto 20px}
 .art-scroll{overflow-x:auto;margin:16px 0}
 @media (max-width:620px){.art-scroll .art-table{display:table}.art-scroll .art-table thead{display:table-header-group}.art-scroll .art-table tbody{display:table-row-group}.art-scroll .art-table tr{display:table-row;padding:0;border:0}.art-scroll .art-table th,.art-scroll .art-table td{display:table-cell;padding:10px;border-bottom:1px solid var(--line);min-width:120px}}
 .tool{display:grid;gap:14px;margin:18px 0}.tool-field{display:grid;gap:6px}.tool-field input,.tool-field select,.tool-field textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);max-width:100%;box-sizing:border-box}
