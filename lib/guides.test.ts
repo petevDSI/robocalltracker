@@ -12,7 +12,7 @@ describe("guides", () => {
     for (const g of GUIDES) expect(g.description.length, g.slug).toBeLessThanOrEqual(160);
   });
   it("only links to pages that exist", () => {
-    const ok = /^(https:\/\/|\/add$|\/packet$|\/report$|\/phone$|\/about$|\/privacy$|\/terms$|\/downloads\/[a-z-]+\.pdf$|\/articles\/robocall-laws\/north-carolina$|\/resources\/)/;
+    const ok = /^(https:\/\/|\/add$|\/packet$|\/report$|\/phone$|\/about$|\/privacy$|\/terms$|\/downloads\/[a-z-]+\.pdf$|\/articles\/robocall-laws\/north-carolina$|\/tools\/[a-z-]+$|\/resources\/)/;
     for (const g of GUIDES) for (const m of g.html.matchAll(/href="([^"]+)"/g)) expect(m[1], g.slug).toMatch(ok);
   });
   it("carries no draft wording", () => {

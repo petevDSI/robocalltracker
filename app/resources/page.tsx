@@ -34,6 +34,13 @@ export default function Resources() {
         </section>
       ))}
       <section>
+        <h2>Free tools</h2>
+        <div className="art-cards">
+          <Link href="/tools/file-fingerprint-checker"><b>SHA-256 file fingerprint checker</b><span>Check that a voicemail or screenshot is unchanged. Nothing is uploaded.</span></Link>
+          <Link href="/tools/complaint-summary"><b>Complaint summary generator</b><span>Turn your notes about a call into a plain summary to paste into a report.</span></Link>
+        </div>
+      </section>
+      <section>
         <h2>Know your state&apos;s rules</h2>
         <Link className="art-feature" href="/articles/robocall-laws"><h2>Robocall laws by state</h2><p>Penalties, records to keep and where to report, for all 50 states.</p><span>Find your state →</span></Link>
       </section>

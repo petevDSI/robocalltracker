@@ -15,6 +15,11 @@ export function GET() {
 
 - [FAQ](${SITE}/faq): price, privacy, where records are kept, the evidence packet and reporting.
 
+## Free tools
+
+- [SHA-256 file fingerprint checker](${SITE}/tools/file-fingerprint-checker): works out a file's fingerprint in your browser. Nothing is uploaded.
+- [Complaint summary generator](${SITE}/tools/complaint-summary): turns your notes about a call into a plain summary. Nothing is sent.
+
 ## How-to guides
 
 - [All guides](${SITE}/resources)

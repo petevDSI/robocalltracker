@@ -4,7 +4,7 @@ import { PUBLISHED, SITE, STATES, path } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...["", "/unwanted", "/articles", "/articles/robocall-laws", "/resources", "/faq", "/about", "/privacy", "/terms"].map((p) => ({ url: SITE + p, lastModified: PUBLISHED })),
+    ...["", "/unwanted", "/articles", "/articles/robocall-laws", "/resources", "/tools/file-fingerprint-checker", "/tools/complaint-summary", "/faq", "/about", "/privacy", "/terms"].map((p) => ({ url: SITE + p, lastModified: PUBLISHED })),
     ...GUIDES.map((g) => ({ url: SITE + guidePath(g), lastModified: g.checked })),
     ...STATES.map((s) => ({ url: SITE + path(s), lastModified: s.checked })),
   ];

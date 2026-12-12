@@ -43,3 +43,7 @@ body:has(.art){padding:0}body:has(.art)>footer{display:none}
 .art-prose a{overflow-wrap:anywhere}.art-prose code{background:var(--tint);border-radius:6px;padding:1px 6px;font-size:.9em}
 .art-scroll{overflow-x:auto;margin:16px 0}
 @media (max-width:620px){.art-scroll .art-table{display:table}.art-scroll .art-table thead{display:table-header-group}.art-scroll .art-table tbody{display:table-row-group}.art-scroll .art-table tr{display:table-row;padding:0;border:0}.art-scroll .art-table th,.art-scroll .art-table td{display:table-cell;padding:10px;border-bottom:1px solid var(--line);min-width:120px}}
+.tool{display:grid;gap:14px;margin:18px 0}.tool-field{display:grid;gap:6px}.tool-field input,.tool-field select,.tool-field textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);max-width:100%;box-sizing:border-box}
+.tool-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.tool-note{color:var(--mute);font-size:15px;margin:0}
+.tool-out{display:grid;gap:8px;background:var(--card);border-radius:16px;padding:16px;border:1.5px solid var(--line)}.tool-out span{color:var(--mute);font-size:14px}.tool-out code,.tool-pre{overflow-wrap:anywhere;word-break:break-all;background:var(--tint);border-radius:10px;padding:10px;font-size:14px}
+.tool-pre{white-space:pre-wrap;word-break:normal;font-family:inherit;line-height:1.5}.tool .art-btn{border:0;cursor:pointer;justify-self:start;font:inherit;font-weight:700}
