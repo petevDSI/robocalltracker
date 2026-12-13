@@ -39,6 +39,7 @@ export default function Resources() {
           <Link href="/tools/file-fingerprint-checker"><b>SHA-256 file fingerprint checker</b><span>Check that a voicemail or screenshot is unchanged. Nothing is uploaded.</span></Link>
           <Link href="/tools/complaint-summary"><b>Complaint summary generator</b><span>Turn your notes about a call into a plain summary to paste into a report.</span></Link>
           <Link href="/tools/call-time-converter"><b>Call time converter</b><span>Convert a call time to your time zone and check it against 8 AM to 9 PM.</span></Link>
+          <Link href="/tools/stop-request-timeline"><b>Stop request timeline</b><span>Count the days between a stop request and each later call, then copy the timeline.</span></Link>
         </div>
       </section>
       <section>
