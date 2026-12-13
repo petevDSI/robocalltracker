@@ -19,6 +19,7 @@ export function GET() {
 
 - [SHA-256 file fingerprint checker](${SITE}/tools/file-fingerprint-checker): works out a file's fingerprint in your browser. Nothing is uploaded.
 - [Complaint summary generator](${SITE}/tools/complaint-summary): turns your notes about a call into a plain summary. Nothing is sent.
+- [Call time converter](${SITE}/tools/call-time-converter): converts a call time to your time zone and shows whether it fell outside 8 AM to 9 PM. Nothing is sent.
 
 ## How-to guides
 
