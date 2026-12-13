@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: `${title} · RoboCall Tracker`,
   description,
   alternates: { canonical: path },
-  openGraph: { title, description, url: path, siteName: "RoboCall Tracker", type: "website", images: ["/share-card.png"] },
+  openGraph: { title, description, url: path, siteName: "RoboCall Tracker", type: "website", images: [{ url: "/art/articles/tool-stop-request-timeline-share.png", width: 1200, height: 630, alt: "A phone with a stop hand on a message, followed by later calls on a dated timeline." }] },
 };
 
 export default function Page() {
