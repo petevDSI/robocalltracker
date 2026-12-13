@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: `${title} · RoboCall Tracker`,
   description,
   alternates: { canonical: path },
-  openGraph: { title, description, url: path, siteName: "RoboCall Tracker", type: "website", images: ["/share-card.png"] },
+  openGraph: { title, description, url: path, siteName: "RoboCall Tracker", type: "website", images: [{ url: "/art/articles/tool-call-time-converter-share.png", width: 1200, height: 630, alt: "A 24-hour dial with a sky-blue daytime scene and a navy night scene; an orange hand and a dashed arrow from a phone point to a night call." }] },
 };
 
 export default function Page() {
@@ -25,7 +25,7 @@ export default function Page() {
       lead="Voicemail and server timestamps are often in UTC. Enter the time on the record and where you were when the call came in. The tool shows your local time and whether it fell outside 8 AM to 9 PM."
     >
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: title, description, url: SITE + path, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: org, dateModified: PUBLISHED }} />
-      <Art file="tool-call-time-converter.webp" alt="A clock face with a bright daytime window and dim hours on either side, beside a phone." />
+      <Art file="tool-call-time-converter.webp" alt="A 24-hour dial with a sky-blue daytime scene and a navy night scene; an orange hand and a dashed arrow from a phone point to a night call." />
       <CallTimeTool />
       <article className="art-prose">
         <h2>Why does the time of a call matter?</h2>
