@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description: "Log unwanted calls, keep the original recordings, and build one packet for a complaint or an attorney.",
   openGraph: { siteName: "RoboCall Tracker", type: "website", images: [{ url: "/share-card.png", width: 1200, height: 630, alt: "Track robocalls. Report them." }] },
   twitter: { card: "summary_large_image" },
+  other: { verification: "a2b19c22ebedefa111c36044765f0557" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0d1b45" };
 
